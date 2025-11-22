@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="music.js" defer></script>
+  <meta charset="UTF-8" />
+  <title>Explore Skills</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* Homepage-only top-right buttons */
+    .homepage-buttons {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;       /* horizontal layout */
+      gap: 12px;           /* space between buttons */
+      z-index: 1000;       /* on top */
+    }
+
+    .homepage-buttons a {
+      background-color: #533fdf; /* same as settings */
+      color: white;
+      padding: 10px 20px;        /* medium padding */
+      border-radius: 14px;       /* medium rounded corners */
+      text-decoration: none;
+      font-size: 16px;           /* medium text size */
+      font-weight: normal;
+      transition: 0.2s ease;
+    }
+
+    .homepage-buttons a:hover {
+      background-color: #3f30b8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Settings + Sign Up Buttons (homepage-only) -->
+  <div class="homepage-buttons">
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="account.html">Sign Up</a>
+  </div>
+
+  <!-- Page Title -->
+  <h2>Ready to boost your brain power?</h2>
+  <p class="subheading">Pick a skill to practice</p>
+
+  <!-- Skill Buttons Grid -->
+  <div class="button-grid">
+
+    <!-- Visuospatial Skills -->
+    <a href="visuospatial.html" class="btn-card visuospatial">
+      <img src="icons/maze.png" alt="Maze icon" />
+      <p>Visuospatial Skills</p>
+    </a>
+
+    <!-- Short-term Memory -->
+    <a href="memory.html" class="btn-card memory">
+      <img src="icons/memory.png" alt="Memory icon" />
+      <p>Short-term Memory</p>
+    </a>
+
+    <!-- Reaction Time -->
+    <a href="reactiontime.html" class="btn-card reaction">
+      <img src="icons/timer.png" alt="Timer icon" />
+      <p>Reaction Time</p>
+    </a>
+
+    <!-- Logical Reasoning -->
+    <a href="logicalreasoning.html" class="btn-card reasoning">
+      <img src="icons/brain.png" alt="Brain icon" />
+      <p>Logical Reasoning</p>
+    </a>
+
+    <!-- Attention -->
+    <a href="attention.html" class="btn-card attention">
+      <img src="icons/target.png" alt="Target icon" />
+      <p>Attention</p>
+    </a>
+
+    <!-- Track My Progress -->
+    <a href="trackprogress.html" class="btn-card progress">
+      <img src="icons/progress.png" alt="Graph icon" />
+      <p>Track My Progress</p>
+    </a>
+
+  </div>
+
+  <iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Beat Buddy — Reaction Time</title>
+  <style>
+    :root {
+      --button: #bfe5ef;
+      --tap-color: #cbb8ff; /* soft lavender */
+    }
+
+    html,body { height:100%; margin:0; }
+    body {
+      background: black;
+      font-family: "Poppins", sans-serif;
+      color: white;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow: hidden;
+      position: relative;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 20px 0 0 0;
+      font-size: 32px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .top-buttons {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      gap: 8px;
+      z-index: 50;
+    }
+    .top-buttons button {
+      background: var(--button);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      color: black;
+    }
+
+    .progress-box {
+      position: fixed;
+      left: 18px;
+      top: 100px;
+      width: 260px;
+      height: 70vh;
+      background: black;
+      border: 2px solid white;
+      border-radius: 12px;
+      padding: 12px;
+      box-sizing: border-box;
+      color: white;
+      overflow-y: auto;
+      z-index: 60;
+      -webkit-overflow-scrolling: touch;
+    }
+    .progress-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+      color: white;
+      text-align: center;
+      font-weight: 700;
+    }
+    .progress-entry {
+      font-size: 14px;
+      color: white;
+      margin-bottom: 8px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    #game-area {
+      width: 100%;
+      height: calc(100% - 110px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #center-controls {
+      position: relative;
+      left: -120px;
+      z-index: 40;
+      text-align: left;
+    }
+
+    .center-button {
+      background: var(--button);
+      color: black;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 28px;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 40;
+      display: inline-block;
+    }
+    .center-button:active { transform: translateY(1px); }
+
+    #playing-instruction {
+      margin-top: 14px;
+      color: var(--button);
+      font-size: 16px;
+      display: none;
+      text-align: left;
+    }
+
+    #result {
+      margin-top: 14px;
+      font-size: 18px;
+      color: var(--button);
+    }
+
+    .tap-circle {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(203,184,255,0.9);
+      transform: translate(-50%,-50%) scale(1);
+      pointer-events: none;
+      z-index: 30;
+      animation: tapFade 0.45s ease-out forwards;
+      box-shadow: 0 0 16px rgba(203,184,255,0.5);
+    }
+    @keyframes tapFade {
+      0%   { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%,-50%) scale(1.9); }
+    }
+
+    @media (max-width: 900px) {
+      #center-controls { left: -80px; }
+      .progress-box { width: 200px; left: 12px; top: 80px; height: 58vh; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Beat Buddy</h1>
+
+  <div class="top-buttons">
+    <button onclick="location.href='settings.html'">⚙️ Settings</button>
+    <button onclick="location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+    <button onclick="readAloud()">🔊 Read Aloud</button>
+  </div>
+
+  <aside class="progress-box" aria-live="polite">
+    <h2>Progress</h2>
+    <div id="progressList"></div>
+  </aside>
+
+  <div id="game-area">
+    <div id="center-controls">
+      <button id="startBtn" class="center-button" onclick="startGame()">Start</button>
+      <div id="playing-instruction">Tap anywhere or press Space to match the beat!</div>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const BPM = 100;
+    const BEAT_MS = 60000 / BPM;
+    const RUN_TIME_MS = 30000;
+    const TAP_CIRCLE_DURATION = 450;
+
+    let audioCtx = null;
+    let beatTimer = null;
+    let beatTimes = [];
+    let tapTimes = [];
+    let isPlaying = false;
+    let endTimeout = null;
+    let roundCounter = 0;
+
+    function readAloud() {
+      const message = "A metronome will play. Tap anywhere or press the Space key to match the beat for thirty seconds.";
+      const utter = new SpeechSynthesisUtterance(message);
+      utter.rate = 1;
+      utter.volume = 1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function tickSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = 1000;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.25, now + 0.001);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    function createTapCircle(x, y) {
+      const el = document.createElement("div");
+      el.className = "tap-circle";
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      document.body.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, TAP_CIRCLE_DURATION + 50);
+    }
+
+    function onPointerDown(e) {
+      createTapCircle(e.clientX, e.clientY);
+      if (!isPlaying) return;
+      tapTimes.push(performance.now());
+    }
+
+    function onKeyDown(e) {
+      if (e.code === "Space") {
+        e.preventDefault();
+        const cx = Math.round(window.innerWidth / 2);
+        const cy = Math.round(window.innerHeight / 2);
+        createTapCircle(cx, cy);
+        if (isPlaying) tapTimes.push(performance.now());
+      }
+    }
+
+    function startGame() {
+      if (isPlaying) return;
+      isPlaying = true;
+      beatTimes = [];
+      tapTimes = [];
+      document.getElementById("result").innerHTML = "";
+      document.getElementById("startBtn").style.display = "none";
+      document.getElementById("playing-instruction").style.display = "block";
+
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      // ✅ FIX: ensure audio context resumes if suspended
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      // immediate first tick, then every BEAT_MS until RUN_TIME_MS
+      tickSound();
+      beatTimes.push(performance.now());
+
+      beatTimer = setInterval(() => {
+        tickSound();
+        beatTimes.push(performance.now());
+      }, BEAT_MS);
+
+      window.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("keydown", onKeyDown);
+      endTimeout = setTimeout(endGame, RUN_TIME_MS);
+    }
+
+    function endGame() {
+      if (!isPlaying) return;
+      isPlaying = false;
+
+      clearInterval(beatTimer);
+      beatTimer = null;
+      clearTimeout(endTimeout);
+      endTimeout = null;
+
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+
+      if (tapTimes.length === 0) {
+        document.getElementById("result").innerHTML = `<p>No taps detected. Try again.</p>
+          <div style="margin-top:8px"><button class="center-button" onclick="restartGame()">Restart</button></div>`;
+        document.getElementById("startBtn").style.display = "inline-block";
+        document.getElementById("playing-instruction").style.display = "none";
+        return;
+      }
+
+      const halfWindow = BEAT_MS / 2;
+      const usedTapIndex = new Set();
+      const matchedDeviations = [];
+      let matchedCount = 0;
+
+      beatTimes.sort((a,b) => a-b);
+      tapTimes.sort((a,b) => a-b);
+
+      for (let i = 0; i < beatTimes.length; i++) {
+        const bt = beatTimes[i];
+        let bestIdx = -1;
+        let bestDiff = Infinity;
+        for (let j = 0; j < tapTimes.length; j++) {
+          if (usedTapIndex.has(j)) continue;
+          const d = Math.abs(tapTimes[j] - bt);
+          if (d < bestDiff) { bestDiff = d; bestIdx = j; }
+        }
+        if (bestIdx !== -1 && bestDiff <= halfWindow) {
+          usedTapIndex.add(bestIdx);
+          matchedDeviations.push(bestDiff);
+          matchedCount++;
+        }
+      }
+
+      const totalBeats = Math.max(1, beatTimes.length);
+      const avgDeviation = matchedDeviations.length > 0
+        ? matchedDeviations.reduce((a,b)=>a+b,0) / matchedDeviations.length
+        : Infinity;
+
+      function timingScoreFromAvg(avg) {
+        if (!isFinite(avg)) return 0;
+        if (avg <= 50) return 100;
+        if (avg >= 500) return 0;
+        const score = (1 - (avg - 50) / (500 - 50)) * 100;
+        return Math.round(score * 10) / 10;
+      }
+
+      const timingScore = timingScoreFromAvg(avgDeviation);
+      const hitRate = matchedCount / totalBeats;
+      const finalAccuracy = Math.round(timingScore * hitRate * 10) / 10;
+
+      let feedback;
+      if (avgDeviation < 100) feedback = "Excellent timing!";
+      else if (avgDeviation < 200) feedback = "Good job!";
+      else feedback = "Needs improvement";
+
+      const displayAvg = isFinite(avgDeviation) ? Math.round(avgDeviation) : '—';
+      const displayAcc = finalAccuracy.toFixed(1);
+
+      document.getElementById("result").innerHTML = `
+        <p>Accuracy: ${displayAcc}%</p>
+        <p>Average response time: ${displayAvg} ms</p>
+        <p style="margin-top:6px">${feedback}</p>
+        <div style="margin-top:12px"><button class="center-button" onclick="restartGame()">Restart</button></div>
+      `;
+
+      roundCounter++;
+      const progressList = document.getElementById('progressList');
+      const entry = document.createElement('div');
+      entry.className = 'progress-entry';
+      entry.textContent = `Round ${roundCounter} — Accuracy: ${displayAcc}% | Avg Response: ${displayAvg} ms`;
+      progressList.appendChild(entry);
+      progressList.scrollTop = progressList.scrollHeight;
+
+      document.getElementById("startBtn").style.display = "inline-block";
+      document.getElementById("playing-instruction").style.display = "none";
+    }
+
+    function restartGame() {
+      document.querySelectorAll(".tap-circle").forEach(n => n.remove());
+      document.getElementById("result").innerHTML = "";
+      isPlaying = false;
+      beatTimes = [];
+      tapTimes = [];
+      clearInterval(beatTimer);
+      clearTimeout(endTimeout);
+      if (audioCtx) { try { audioCtx.close(); } catch(e){}; audioCtx = null; }
+      document.getElementById("startBtn").style.display = "inline-block";
+      document.getElementById("playing-instruction").style.display = "none";
+    }
+
+    window.addEventListener("keydown", e => { if (e.code === "Space") e.preventDefault(); }, { passive: false });
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("reactionTime");
+</script>
+</body>
+</html>

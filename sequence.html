@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sequence Recall Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e0f2ff;
+      color: #1a1a80;
+      text-align: center;
+      margin: 0;
+      padding: 80px 20px 20px 20px; /* pushes everything down */
+    }
+    h1 {
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+    }
+    #timer {
+      font-size: 1.2em;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .card-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 40px 0;
+    }
+    .card {
+      width: 100px;
+      height: 120px;
+      background-color: white;
+      border-radius: 25px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5em;
+      cursor: grab;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+    button {
+      padding: 12px 25px;
+      font-size: 1.1em;
+      background-color: #1a1a80;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin: 10px;
+    }
+    button:hover {
+      background-color: #3242a8;
+    }
+
+    /* --- Top bar styling --- */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      display: flex;
+      justify-content: flex-end; /* align buttons to right */
+      gap: 15px;
+      padding: 15px 20px;
+    }
+    .top-bar button {
+      background-color: #285a97; /* updated button color */
+      color: white;
+      margin: 12;
+      font-size: 1em;
+      padding: 12px 20px;
+      border-radius: 12px;
+    }
+    .top-bar button:hover {
+      background-color: #285a97;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top navigation bar -->
+  <div class="top-bar">
+    <button onclick="goToSettings()">⚙️ Settings</button>
+    <button onclick="goHome()">⬅️ Back to Home</button>
+    <button onclick="readAloud()">🔊 Read Aloud</button>
+  </div>
+
+  <h1>🔢 Sequence Recall</h1>
+  <p>Memorize the order of the cards. After 15 seconds, they’ll shuffle. Only then you can drag them back in the correct order!</p>
+  <div id="timer">Memorize: 15s</div>
+  <div class="card-container" id="cardContainer"></div>
+  <button id="submitBtn" disabled>Submit</button>
+  <button id="showAnswerBtn">Show Answer</button>
+  <button id="playAgainBtn" style="display: none;">🔄 Play Again</button>
+  <p id="result"></p>
+
+  <script>
+    const cardContainer = document.getElementById("cardContainer");
+    const submitBtn = document.getElementById("submitBtn");
+    const showAnswerBtn = document.getElementById("showAnswerBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const result = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+
+    let correctOrder = [];
+    let cards = [];
+    let level = 1;          
+    let memTimer = null;
+    let memTimeLeft = 15;   
+    const maxLevel = 4;
+
+    function setupLevel() {
+      clearInterval(memTimer);
+      result.textContent = "";
+      submitBtn.disabled = true;
+      timerEl.textContent = `Memorize: ${memTimeLeft}s`;
+      cardContainer.innerHTML = "";
+      playAgainBtn.style.display = "none"; // hide play again if visible
+      cards = [];
+
+      const numCards = level + 2;
+
+      const symbols = ["💫","🌙","✨","💘","🍭","🍬","🌸","👁️","🎵","🌈","🔥","⭐","🍀","⚡","🎲","🪐","🌻","🦋","🍎","🎁"];
+      const shuffledSymbols = [...symbols].sort(() => Math.random() - 0.5);
+      const selectedSymbols = shuffledSymbols.slice(0, numCards);
+
+
+      selectedSymbols.forEach((symbol, index) => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.textContent = symbol;
+        div.setAttribute("draggable", "false");
+        cardContainer.appendChild(div);
+        cards.push({ symbol, index });
+      });
+
+      correctOrder = cards.map(c => c.symbol);
+
+      memTimeLeft = 15;
+      timerEl.textContent = `Memorize: ${memTimeLeft}s`;
+      clearInterval(memTimer);
+      memTimer = setInterval(() => {
+        memTimeLeft--;
+        if (memTimeLeft > 0) {
+          timerEl.textContent = `Memorize: ${memTimeLeft}s`;
+        } else {
+          clearInterval(memTimer);
+          shuffleCards();
+          timerEl.textContent = "Shuffled — arrange the cards";
+          submitBtn.disabled = false;
+        }
+      }, 1000);
+    }
+
+    function shuffleCards() {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+
+      cardContainer.innerHTML = "";
+      cards.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.textContent = c.symbol;
+        div.setAttribute("draggable", "true");
+        cardContainer.appendChild(div);
+      });
+
+      enableDragAndDrop();
+    }
+
+    function enableDragAndDrop() {
+      const draggableCards = document.querySelectorAll(".card");
+      draggableCards.forEach(card => {
+        card.replaceWith(card.cloneNode(true));
+      });
+
+      const freshCards = document.querySelectorAll(".card");
+      freshCards.forEach(card => {
+        card.addEventListener("dragstart", dragStart);
+        card.addEventListener("dragover", dragOver);
+        card.addEventListener("drop", dropCard);
+      });
+    }
+
+    let draggedCard = null;
+
+    function dragStart(e) {
+      draggedCard = e.target;
+    }
+    function dragOver(e) {
+      e.preventDefault();
+    }
+    function dropCard(e) {
+      e.preventDefault();
+      if (!draggedCard) return;
+      if (e.target.classList.contains("card")) {
+        const draggedIndex = [...cardContainer.children].indexOf(draggedCard);
+        const targetIndex = [...cardContainer.children].indexOf(e.target);
+
+        if (draggedIndex < targetIndex) {
+          cardContainer.insertBefore(draggedCard, e.target.nextSibling);
+        } else {
+          cardContainer.insertBefore(draggedCard, e.target);
+        }
+      }
+      draggedCard = null;
+    }
+
+    function checkResult() {
+      const currentOrder = [...cardContainer.children].map(c => c.textContent);
+      if (JSON.stringify(currentOrder) === JSON.stringify(correctOrder)) {
+        result.textContent = `✅ Correct! Level ${level} complete.`;
+        if (level < maxLevel) {
+          level++;
+          setTimeout(() => {
+            setupLevel();
+          }, 1200);
+        } else {
+          result.textContent = "🎉 You finished all levels!";
+          submitBtn.disabled = true;
+          playAgainBtn.style.display = "inline-block"; // show play again
+        }
+      } else {
+        result.textContent = "❌ Wrong order. Try again!";
+      }
+    }
+
+    function showAnswer() {
+      clearInterval(memTimer);
+      timerEl.textContent = "Answer revealed";
+      cardContainer.innerHTML = "";
+      correctOrder.forEach(symbol => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.textContent = symbol;
+        div.setAttribute("draggable", "false");
+        cardContainer.appendChild(div);
+      });
+
+      result.textContent = "👀 Answer shown";
+      setTimeout(() => {
+        if (level < maxLevel) {
+          level++;
+          setupLevel();
+        } else {
+          result.textContent = "🎉 You finished all levels!";
+          submitBtn.disabled = true;
+          playAgainBtn.style.display = "inline-block"; // show play again
+        }
+      }, 2000);
+    }
+
+    function restartGame() {
+      level = 1;
+      playAgainBtn.style.display = "none";
+      setupLevel();
+    }
+
+    // Button functions
+    function goToSettings() {
+      window.location.href = "settings.html";
+    }
+    function goHome() {
+      window.location.href = "personalprojectwebsite.html";
+    }
+    function readAloud() {
+      const text = "On the screen some cards will be displayed. You have 15 seconds to memorize their order. After 15 seconds they will be shuffled and you will have to drag them back in order. Each round, one more card will be added.";
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1; 
+      utterance.pitch = 1; 
+      speechSynthesis.speak(utterance);
+    }
+
+    submitBtn.addEventListener("click", checkResult);
+    showAnswerBtn.addEventListener("click", showAnswer);
+    playAgainBtn.addEventListener("click", restartGame);
+
+    setupLevel();
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("shortTermMemory");
+</script>
+ <iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

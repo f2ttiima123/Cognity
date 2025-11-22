@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riddles Game — Logical Reasoning</title>
+  <style>
+    body {
+      background-color: #ffe5b4; /* pastel orange */
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      padding: 50px 20px 20px 20px;
+    }
+
+    .top-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 20px; /* reduced from 40px to move buttons higher */
+      margin-top: 10px; /* space from top */
+    }
+
+    .top-buttons button {
+      background-color: #ffcc80; /* slightly darker orange */
+      border: none;
+      color: #333;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .top-buttons button:hover {
+      background-color: #ffb74d;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 550px;
+      margin: auto;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #1a1a80; /* navy blue heading */
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    #riddle {
+      font-size: 18px;
+      color: #333;
+      margin: 20px 0;
+      min-height: 160px; /* bigger area */
+      padding: 15px;
+      line-height: 1.5;
+      border-radius: 10px;
+      background-color: #fff3e0; /* soft background */
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      width: 80%;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      background-color: #ffcc80;
+      border: none;
+      color: #333;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      margin: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .btn:hover {
+      background-color: #ffb74d;
+    }
+
+    #feedback {
+      font-weight: 600;
+      margin-top: 10px;
+      color: #cc6600;
+    }
+
+    #reveal {
+      margin-top: 10px;
+      color: #444;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-buttons">
+    <button onclick="window.location.href='settings.html'">⚙️ Settings</button>
+    <button onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+    <button onclick="readInstructions()">🔊 Read Aloud</button>
+  </div>
+
+  <div class="container">
+    <h1>Riddles Game 🧩</h1>
+    <div id="riddle">Loading a new riddle...</div>
+    <input type="text" id="answer" placeholder="Type your answer here">
+    <br>
+    <button class="btn" onclick="checkAnswer()">Check Answer</button>
+    <button class="btn" onclick="newRiddle()">New Riddle</button>
+    <button class="btn" onclick="revealAnswer()">Reveal Answer</button>
+    <div id="feedback"></div>
+    <div id="reveal"></div>
+  </div>
+
+  <script>
+    const riddles = [
+      {q:"I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", a:"echo"},
+      {q:"What has keys but can’t open locks?", a:"piano"},
+      {q:"What has hands but can’t clap?", a:"clock"},
+      {q:"I’m tall when I’m young and short when I’m old. What am I?", a:"candle"},
+      {q:"What gets wetter as it dries?", a:"towel"},
+      {q:"What can travel around the world while staying in a corner?", a:"stamp"},
+      {q:"What has a head and a tail but no body?", a:"coin"},
+      {q:"What has one eye but can’t see?", a:"needle"},
+      {q:"What has many teeth but can’t bite?", a:"comb"},
+      {q:"What runs but never walks, has a mouth but never talks?", a:"river"},
+      {q:"What can you break, even if you never pick it up or touch it?", a:"promise"},
+      {q:"I’m not alive, but I grow; I don’t have lungs, but I need air; what am I?", a:"fire"},
+      {q:"What has cities with no houses, forests with no trees, and rivers with no water?", a:"map"},
+      {q:"The more of this there is, the less you see. What is it?", a:"darkness"},
+      {q:"What goes up but never comes down?", a:"age"},
+      {q:"What has a neck but no head?", a:"bottle"},
+      {q:"I have branches but no fruit, trunk or leaves. What am I?", a:"bank"},
+      {q:"What can fill a room but takes up no space?", a:"light"},
+      {q:"What comes once in a minute, twice in a moment, but never in a thousand years?", a:"m"},
+      {q:"I’m always hungry and must be fed, but if you give me water I soon will be dead. What am I?", a:"fire"},
+      {q:"What belongs to you, but other people use it more than you do?", a:"name"},
+      {q:"What is full of holes but still holds water?", a:"sponge"},
+      {q:"What has four wheels and flies?", a:"garbage truck"},
+      {q:"What kind of room has no doors or windows?", a:"mushroom"},
+      {q:"What begins with T, ends with T, and has T inside?", a:"teapot"},
+      {q:"I can be cracked, made, told, and played. What am I?", a:"joke"},
+      {q:"What can be caught but not thrown?", a:"cold"},
+      {q:"I have teeth but cannot eat. What am I?", a:"saw"},
+      {q:"What building has the most stories?", a:"library"},
+      {q:"What has an eye but cannot see and lives in a field?", a:"potato"},
+      {q:"I fly without wings, I cry without eyes. Whenever I go, darkness flies. What am I?", a:"cloud"},
+      {q:"What can’t talk but will reply when spoken to?", a:"echo"},
+      {q:"What has many keys but opens no locks, space but no room, and you can enter but not go inside?", a:"keyboard"},
+      {q:"I’m light as a feather, yet the strongest man can’t hold me for much more than a minute. What am I?", a:"breath"},
+      {q:"What invention lets you look right through a wall?", a:"window"},
+      {q:"What gets bigger the more you take away?", a:"hole"},
+      {q:"What building weighs the least?", a:"lighthouse"},
+      {q:"What has legs but doesn’t walk?", a:"table"},
+      {q:"The more you take, the more you leave behind. What are they?", a:"footsteps"},
+      {q:"What is always coming but never arrives?", a:"tomorrow"},
+      {q:"What can you keep after giving it to someone?", a:"word"},
+      {q:"What can point in every direction but can’t move?", a:"compass"},
+      {q:"What begins with an “e” and only contains one letter?", a:"envelope"},
+      {q:"I have a ring but no finger. What am I?", a:"telephone"},
+      {q:"I go up and down the stairs without moving. What am I?", a:"carpet"},
+      {q:"What tastes better than it smells?", a:"tongue"},
+      {q:"What is so fragile that saying its name breaks it?", a:"silence"},
+      {q:"What has a heart that doesn’t beat?", a:"artichoke"},
+      {q:"I am taken from a mine and shut up in a wooden case, from which I am never released, and yet I am used by almost everybody. What am I?", a:"pencil lead"},
+      {q:"Everyone has it and no one can lose it, what is it?", a:"shadow"},
+      {q:"I’m often running yet I have no legs. You need me but I don’t need you. What am I?", a:"water"},
+      {q:"I have a face and two hands but no arms or legs. What am I?", a:"clock"},
+      {q:"What can be seen in the middle of March and April that can’t be seen at the beginning or end of either month?", a:"r"},
+      {q:"What goes up when rain comes down?", a:"umbrella"},
+      {q:"What has four legs in the morning, two at noon, and three in the evening?", a:"human"},
+      {q:"What is easy to lift but hard to throw?", a:"feather"},
+      {q:"What has cities, lakes and mountains but no people?", a:"map"},
+      {q:"What goes through towns and over hills but never moves?", a:"road"},
+      {q:"What has a thumb and four fingers but is not alive?", a:"glove"},
+      {q:"What kind of tree can you carry in your hand?", a:"palm"},
+      {q:"What goes up and down but never moves?", a:"staircase"},
+      {q:"What has a spine but no bones?", a:"book"},
+      {q:"What kind of band never plays music?", a:"rubber band"},
+      {q:"I’m lighter than what I am made of and more of me is hidden than seen. What am I?", a:"iceberg"},
+      {q:"What begins with P, ends with E, and has thousands of letters?", a:"post office"},
+      {q:"I have no life, I can die; what am I?", a:"battery"},
+      {q:"I can be long or short; I can be grown or bought; I can be painted or left bare. What am I?", a:"nails"}
+    ];
+
+    let unused = [...riddles];
+    let currentRiddle = null;
+
+    function newRiddle() {
+      if (unused.length === 0) unused = [...riddles]; 
+      const randomIndex = Math.floor(Math.random() * unused.length);
+      currentRiddle = unused.splice(randomIndex, 1)[0];
+      document.getElementById("riddle").textContent = currentRiddle.q;
+      document.getElementById("answer").value = "";
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("reveal").textContent = "";
+    }
+
+    function checkAnswer() {
+      const userAnswer = document.getElementById("answer").value.trim().toLowerCase();
+      if (userAnswer === "") {
+        document.getElementById("feedback").textContent = "Please enter an answer!";
+        return;
+      }
+      if (userAnswer.includes(currentRiddle.a)) {
+        document.getElementById("feedback").textContent = "✅ Correct!";
+      } else {
+        document.getElementById("feedback").textContent = "❌ Try again!";
+      }
+    }
+
+    function revealAnswer() {
+      document.getElementById("reveal").textContent = "Answer: " + currentRiddle.a;
+    }
+
+    function readInstructions() {
+      const instructions = "The screen displays a riddle. Type your answer in the box and press 'Check Answer' to see if you are correct. You can press 'New Riddle' to see a new riddle, or 'Reveal Answer' to see the answer.";
+      const utterance = new SpeechSynthesisUtterance(instructions);
+      utterance.lang = "en-US";
+      speechSynthesis.speak(utterance);
+    }
+
+    window.onload = newRiddle;
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("logicalReasoning");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

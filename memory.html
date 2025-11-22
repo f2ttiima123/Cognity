@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <script src="music.js" defer></script>
+  <meta charset="UTF-8">
+  <title>Short-term Memory</title>
+  <style>
+    body {
+      background-color: #ebebf7;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      padding-bottom: 50px; /* Added padding at bottom */
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      padding: 20px 30px 0 0;
+      gap: 12px;
+    }
+
+    .top-button {
+      background-color: #665aff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .heading-container {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    .heading-container h1 {
+      font-size: 42px;
+      font-family: Arial;
+      color: navy;
+      margin-bottom: 10px;
+    }
+
+    .heading-container h3 {
+      font-family: Arial;
+      color: navy;
+      font-weight: normal;
+      margin-top: 0;
+    }
+
+    .container {
+      display: flex;
+      gap: 42px;
+      margin-top: 40px;
+      margin-bottom: 80px; /* Increased bottom margin */
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .squoval {
+      width: 280px;
+      height: 300px;
+      border-radius: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      font-weight: 550;
+      color: navy;
+      text-align: center;
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-decoration: none;
+      transition: transform 0.2s ease;
+      flex-direction: column;
+    }
+
+    .squoval:hover {
+      transform: scale(1.03);
+    }
+
+    .squoval-1 {
+      background-color: #acf0d6;
+    }
+
+    .squoval-2 {
+      background-color: #ffe7ba;
+    }
+
+    .squoval-3 {
+      background-color: #e5fbff;
+    }
+
+    .squoval-image {
+      width: 180px;
+      height: auto;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="settings.html" class="top-button">⚙️ Settings</a>
+    <a href="personalprojectwebsite.html" class="top-button">⬅️ Back to Home</a>
+    <button class="top-button" onclick="speakText()">🔊 Read Aloud</button>
+  </div>
+
+  <div class="heading-container">
+    <h1>Short-term Memory</h1>
+    <h3>Choose an activity to practice short-term memory.</h3>
+  </div>
+
+ <div class="container">
+  <a href="matching.html" class="squoval squoval-1">
+    <img src="images/matching.png" class="squoval-image" alt="Matching Pairs Game">
+    Matching Pairs
+  </a>
+
+  <a href="missing.html" class="squoval squoval-2">
+    <img src="images/missing.png" class="squoval-image" alt="Missing Item Game">
+    What's Missing?
+  </a>
+
+  <a href="sequence.html" class="squoval squoval-3">
+    <img src="images/sequence.png" class="squoval-image" alt="Sequence Memory Game">
+    Sequence Memory
+  </a>
+</div>
+
+  <script>
+    function speakText() {
+      const message = "Choose an activity to practice short-term memory. Matching Pairs. What's Missing? Sequence Memory.";
+      const speech = new SpeechSynthesisUtterance(message);
+      speech.lang = 'en-US';
+      window.speechSynthesis.speak(speech);
+    }
+  </script>
+
+ <script>
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("shortTermMemory");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

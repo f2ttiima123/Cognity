@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Don't Tap</title>
+<style>
+  body {
+    background-color: #acf0d6;
+    font-family: Arial, sans-serif;
+    color: navy;
+    text-align: center;
+    overflow: hidden;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  header {
+    position: relative;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .top-buttons {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    display: flex;
+    gap: 15px;
+  }
+
+  .top-buttons button {
+    background-color: #326169;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .top-buttons button:hover {
+    transform: scale(1.05);
+  }
+
+  header h1 {
+    margin-top: 80px; /* ✅ pushes heading below the buttons */
+    font-size: 42px;
+    font-weight: bold;
+    color: navy;
+  }
+
+  h2 {
+    font-size: 24px;
+    margin-top: 35px;
+    margin-bottom: 35px;
+  }
+
+  #game-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    flex-grow: 1;
+    align-content: center;
+  }
+
+  .object {
+    font-size: 60px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  /* 🌟 STRONGER GLOW EFFECT */
+  .object.glow {
+    filter: drop-shadow(0 0 35px currentColor);
+    animation: gentleGlow 2.5s ease-in-out infinite;
+  }
+
+  @keyframes gentleGlow {
+    0% {
+      filter: drop-shadow(0 0 25px currentColor);
+      transform: scale(1);
+    }
+    50% {
+      filter: drop-shadow(0 0 70px currentColor);
+      transform: scale(1.1);
+    }
+    100% {
+      filter: drop-shadow(0 0 25px currentColor);
+      transform: scale(1);
+    }
+  }
+
+  #controls {
+    margin-bottom: 25px;
+  }
+
+  #controls button {
+    background-color: #326169;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 18px;
+    margin: 0 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  #controls button:hover {
+    transform: scale(1.05);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-buttons">
+    <button onclick="window.location.href='settings.html'">⚙️ Settings</button>
+    <button onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+    <button onclick="readAloud()">🔊 Read Aloud</button>
+  </div>
+  <h1>Don't Tap</h1> <!-- ✅ Heading below buttons -->
+</header>
+
+<main>
+  <h2 id="roundText">Round 1/5</h2>
+  <div id="game-area"></div>
+</main>
+
+<div id="controls">
+  <button onclick="showAnswer()">Show Answer</button>
+  <button onclick="playAgain()">Play Again</button>
+</div>
+
+<script>
+const rounds = [
+  { total: 4, glow: 1 },
+  { total: 7, glow: 2 },
+  { total: 10, glow: 3 },
+  { total: 13, glow: 4 },
+  { total: 16, glow: 5 }
+];
+
+const emojis = ["🍓","🍎","🍋","🍌","🍇","🍊","🍉","🍒","🍍","🥝","🍈","🍏","🫐","🍑","🥭","🍐"];
+const glowColors = {
+  "🍓":"red","🍎":"red","🍋":"gold","🍌":"gold",
+  "🍇":"purple","🍊":"orange","🍉":"limegreen","🍒":"crimson",
+  "🍍":"goldenrod","🥝":"limegreen","🍈":"lightgreen","🍏":"green",
+  "🫐":"blue","🍑":"orangered","🥭":"orange","🍐":"lightgreen"
+};
+
+let currentRound = 0;
+let safeCount = 0;
+
+function startRound() {
+  const round = rounds[currentRound];
+  document.getElementById("roundText").innerText = `Round ${currentRound + 1}/5`;
+  const gameArea = document.getElementById("game-area");
+  gameArea.innerHTML = "";
+  
+  let shuffled = [...emojis].sort(() => 0.5 - Math.random());
+  let selected = shuffled.slice(0, round.total);
+  
+  let glowIndices = [];
+  while (glowIndices.length < round.glow) {
+    let rand = Math.floor(Math.random() * round.total);
+    if (!glowIndices.includes(rand)) glowIndices.push(rand);
+  }
+  
+  safeCount = round.total - round.glow;
+  
+  selected.forEach((emoji, i) => {
+    const el = document.createElement("span");
+    el.classList.add("object");
+    el.textContent = emoji;
+    if (glowIndices.includes(i)) {
+      el.classList.add("glow");
+      el.style.color = glowColors[emoji] || "red";
+      el.onclick = () => wrongClick(el);
+    } else {
+      el.onclick = () => correctClick(el);
+    }
+    gameArea.appendChild(el);
+  });
+}
+
+function correctClick(el) {
+  el.remove();
+  safeCount--;
+  if (safeCount <= 0) nextRound();
+}
+
+function wrongClick(el) {
+  el.style.transform = "scale(1.3)";
+  setTimeout(() => alert("Oops! You tapped a dangerous one!"), 100);
+}
+
+function nextRound() {
+  if (currentRound < rounds.length - 1) {
+    currentRound++;
+    startRound();
+  } else {
+    alert("🎉 You finished all 5 rounds!");
+  }
+}
+
+function showAnswer() {
+  document.querySelectorAll(".object.glow").forEach(obj => {
+    obj.style.filter = "drop-shadow(0 0 70px " + (glowColors[obj.textContent] || "red") + ")";
+  });
+}
+
+function playAgain() {
+  currentRound = 0;
+  startRound();
+}
+
+function readAloud() {
+  const text = "Multiple objects will appear on the screen. Avoid tapping the glowing ones. Be quick but stay alert!";
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.pitch = 1;
+  speech.rate = 1;
+  speech.lang = "en-US";
+  window.speechSynthesis.speak(speech);
+}
+
+startRound();
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("attention");
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("attention");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

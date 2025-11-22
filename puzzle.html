@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sliding Puzzle - Visuospatial Skills</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #ffd6e0; /* pastel pink */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  color: #1a1a80;
+  position: relative;
+}
+h1 { margin-bottom: 20px; }
+
+/* Top-right buttons */
+#topButtons {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 10px;
+}
+.topBtn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  background-color: #ffb6c1; 
+  color: #1a1a80;
+  font-size: 16px;
+  cursor: pointer;
+}
+.topBtn:hover { background-color: #ff99aa; }
+
+/* Controls */
+#controls { margin-bottom: 15px; }
+#puzzle {
+  display: grid;
+  gap: 2px;
+  touch-action: none; /* for mobile drag */
+}
+.tile {
+  border-radius: 8px;
+  cursor: grab;
+  transition: transform 0.2s;
+  background-size: cover;
+  position: relative;
+}
+.empty { background: transparent; cursor: default; }
+span.tile-number {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #1a1a80;
+  background: rgba(255,255,255,0.7);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+#winMessage {
+  display: none;
+  margin-top: 15px;
+  font-size: 22px;
+  font-weight: bold;
+  color: #1a1a80;
+}
+button.mainBtn {
+  margin-top: 15px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 12px;
+  background-color: #d1c4ff;
+  color: #1a1a80;
+  cursor: pointer;
+}
+button.mainBtn:hover { background-color: #b39ddb; }
+</style>
+</head>
+<body>
+
+<h1>Sliding Puzzle</h1>
+
+<div id="topButtons">
+  <button class="topBtn" onclick="location.href='settings.html'">⚙️ Settings</button>
+  <button class="topBtn" onclick="location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+  <button class="topBtn" onclick="readAloud()">🔊 Read Aloud</button>
+</div>
+
+<div id="controls">
+  <label for="difficulty">Choose Difficulty: </label>
+  <select id="difficulty">
+    <option value="easy">Easy (3x3)</option>
+    <option value="medium">Medium (4x4)</option>
+    <option value="hard">Hard (5x5)</option>
+  </select>
+  <button class="mainBtn" onclick="startPuzzle()">Start</button>
+</div>
+
+<div id="puzzle"></div>
+<button class="mainBtn" onclick="shuffleTiles()">Shuffle</button>
+<div id="winMessage">🎉 You solved the puzzle!</div>
+
+<script>
+const puzzle = document.getElementById('puzzle');
+const difficultySelect = document.getElementById('difficulty');
+
+const imageSets = {
+  easy: ['images/butterfly.png','images/apple.png','images/flower.png'],
+  medium: ['images/house.png','images/bird.png','images/dog.png'],
+  hard: ['images/lantern.png','images/clock.png','images/umbrella.png']
+};
+
+let gridSize = 3;
+let tiles = [];
+let emptyIndex = 0;
+let currentImg = '';
+let tileSize = 100;
+
+function startPuzzle() {
+  const difficulty = difficultySelect.value;
+  gridSize = (difficulty==='easy')?3:(difficulty==='medium')?4:5;
+  tileSize = 100; 
+  currentImg = imageSets[difficulty][Math.floor(Math.random()*imageSets[difficulty].length)];
+  createTiles();
+  drawPuzzle();
+  document.getElementById('winMessage').style.display='none';
+}
+
+// Create tiles
+function createTiles() {
+  tiles = [];
+  const total = gridSize*gridSize;
+  emptyIndex = total-1;
+  for(let i=0;i<total;i++){
+    const row = Math.floor(i/gridSize);
+    const col = i%gridSize;
+    if(i===emptyIndex) tiles.push({empty:true});
+    else tiles.push({empty:false,bgX:-col*tileSize,bgY:-row*tileSize,correctNum:i+1});
+  }
+  puzzle.style.gridTemplateColumns=`repeat(${gridSize}, ${tileSize}px)`;
+  puzzle.style.gridTemplateRows=`repeat(${gridSize}, ${tileSize}px)`;
+}
+
+// Draw tiles
+function drawPuzzle() {
+  puzzle.innerHTML='';
+  tiles.forEach((tile,index)=>{
+    const div=document.createElement('div');
+    div.classList.add('tile');
+    div.style.width=`${tileSize}px`;
+    div.style.height=`${tileSize}px`;
+    if(tile.empty) div.classList.add('empty');
+    else {
+      div.style.backgroundImage=`url(${currentImg})`;
+      div.style.backgroundSize=`${gridSize*tileSize}px ${gridSize*tileSize}px`;
+      div.style.backgroundPosition=`${tile.bgX}px ${tile.bgY}px`;
+      const num=document.createElement('span');
+      num.classList.add('tile-number');
+      num.innerText=tile.correctNum;
+      div.appendChild(num);
+    }
+    puzzle.appendChild(div);
+  });
+  enableDragSliding();
+}
+
+// Sliding drag
+function enableDragSliding() {
+  const tileDivs = document.querySelectorAll('.tile');
+  tileDivs.forEach((div,index)=>{
+    if(tiles[index].empty) return;
+    let startX=0, startY=0;
+    let dragging=false;
+
+    div.onpointerdown=(e)=>{
+      const emptyRow=Math.floor(emptyIndex/gridSize);
+      const emptyCol=emptyIndex%gridSize;
+      const row=Math.floor(index/gridSize);
+      const col=index%gridSize;
+      const dist=Math.abs(row-emptyRow)+Math.abs(col-emptyCol);
+      if(dist!==1) return; // only adjacent tiles draggable
+      dragging=true;
+      startX=e.clientX;
+      startY=e.clientY;
+      div.setPointerCapture(e.pointerId);
+      div.style.transition='none';
+    };
+
+    div.onpointermove=(e)=>{
+      if(!dragging) return;
+      const dx=e.clientX-startX;
+      const dy=e.clientY-startY;
+      const emptyRow=Math.floor(emptyIndex/gridSize);
+      const emptyCol=emptyIndex%gridSize;
+      const row=Math.floor(index/gridSize);
+      const col=index%gridSize;
+      if(emptyRow===row) div.style.transform=`translateX(${Math.max(Math.min(dx, tileSize), -tileSize)}px)`;
+      if(emptyCol===col) div.style.transform=`translateY(${Math.max(Math.min(dy, tileSize), -tileSize)}px)`;
+    };
+
+    div.onpointerup=(e)=>{
+      if(!dragging) return;
+      dragging=false;
+      div.releasePointerCapture(e.pointerId);
+      const dx=e.clientX-startX;
+      const dy=e.clientY-startY;
+      const emptyRow=Math.floor(emptyIndex/gridSize);
+      const emptyCol=emptyIndex%gridSize;
+      const row=Math.floor(index/gridSize);
+      const col=index%gridSize;
+      let moved=false;
+      if(emptyRow===row && Math.abs(dx)>tileSize/2) moved=true;
+      if(emptyCol===col && Math.abs(dy)>tileSize/2) moved=true;
+      if(moved){
+        [tiles[index], tiles[emptyIndex]]=[tiles[emptyIndex], tiles[index]];
+        emptyIndex=index;
+        drawPuzzle();
+        checkWin();
+      } else div.style.transition='transform 0.2s'; div.style.transform='translate(0,0)';
+    };
+  });
+}
+
+// Shuffle
+function shuffleTiles(){
+  for(let i=0;i<100;i++){
+    const neighbors=getNeighbors(emptyIndex);
+    const rand=neighbors[Math.floor(Math.random()*neighbors.length)];
+    [tiles[rand], tiles[emptyIndex]]=[tiles[emptyIndex], tiles[rand]];
+    emptyIndex=rand;
+  }
+  drawPuzzle();
+}
+
+// Neighbors
+function getNeighbors(index){
+  const neighbors=[];
+  const row=Math.floor(index/gridSize);
+  const col=index%gridSize;
+  if(row>0) neighbors.push(index-gridSize);
+  if(row<gridSize-1) neighbors.push(index+gridSize);
+  if(col>0) neighbors.push(index-1);
+  if(col<gridSize-1) neighbors.push(index+1);
+  return neighbors;
+}
+
+// Win check
+function checkWin(){
+  for(let i=0;i<tiles.length-1;i++){
+    const row=Math.floor(i/gridSize);
+    const col=i%gridSize;
+    if(tiles[i].empty || tiles[i].bgX!==-col*tileSize || tiles[i].bgY!==-row*tileSize) return;
+  }
+  document.getElementById('winMessage').style.display='block';
+}
+
+// Read Aloud
+function readAloud(){
+  const instructions="This is the sliding puzzle. Choose a difficulty, start the puzzle, and move the tiles to reconstruct the image. Use the numbers on each tile as a hint for placement. Click shuffle to mix the tiles.";
+  if('speechSynthesis' in window){
+    const utter=new SpeechSynthesisUtterance(instructions);
+    utter.rate=0.9;
+    window.speechSynthesis.speak(utter);
+  } else alert("Sorry, your browser does not support speech synthesis.");
+}
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("visuospatial");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

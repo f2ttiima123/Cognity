@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Odd One Out</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4d7dc;
+      text-align: center;
+      color: navy;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 18px;
+    }
+    header button {
+      background-color: #c74e64;
+      border: none;
+      padding: 10px 18px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+    }
+    h1 {
+      margin-top: 30px;
+    }
+    h2 {
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+    #progress {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    #grid {
+      display: grid;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .emoji {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .emoji:hover {
+      transform: scale(1.2);
+    }
+    .correct {
+      border: 3px solid red;
+      border-radius: 50%;
+    }
+    #message {
+      font-size: 20px;
+      margin-top: 20px;
+    }
+    #controls {
+      margin-top: 20px;
+    }
+    #controls button {
+      background-color: #c74e64;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button onclick="window.location.href='settings.html'">⚙️ Settings</button>
+    <button onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+    <button onclick="readAloud()">🔊 Read Aloud</button>
+  </header>
+
+  <h1>Odd One Out</h1>
+  <h2>Find the emoji that doesn’t belong</h2>
+  <div id="progress">Round 1 of 20</div>
+
+  <div id="grid"></div>
+  <div id="message"></div>
+  <div id="controls">
+    <button onclick="showAnswer()">Show Answer</button>
+    <button id="nextBtn" style="display:none;" onclick="nextRound()">Next Round</button>
+    <button id="playAgainBtn" style="display:none;" onclick="startGame()">Play Again</button>
+  </div>
+
+  <script>
+    const instructions = "You will be shown a group of similar objects or images. One of them will be slightly different from the rest. Your task is to find and select the object that doesn’t belong.";
+    
+    const emojiPairsMaster = [
+      ["😫","😩"], ["😨","😰"], ["😦","😧"], ["☹️","🙁"], ["🧟‍♀️","🧟"], ["🤞🏼","🫰🏼"], 
+      ["🔐","🔒"], ["📀","💿"], ["⏳","⌛"], ["👨🏼‍💼","🧑🏼‍💼"], ["😀","😃"], ["😂","🤣"],
+      ["😎","🕶️"], ["🐱","🐈"], ["🐶","🐕"], ["🦁","🐯"], ["🍎","🍏"], ["🍌","🍍"],
+      ["⚽","🥎"], ["🚗","🚙"], ["✈️","🛫"], ["🌕","🌖"], ["🌻","🌼"], ["🎵","🎶"],
+      ["📱","📲"], ["💡","🔦"], ["🪑","🛋️"], ["⌚","⏰"], ["✉️","📧"], ["🔑","🗝️"]
+    ];
+
+    let usedPairs = [];
+    let currentPair;
+    let correctIndex;
+    let round = 1;
+    const maxRounds = 20;
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function gridSizeForRound(round) {
+      if (round === 1) return [3,3];
+      if (round === 2) return [4,3];
+      if (round === 3) return [4,4];
+      if (round === 4) return [5,4];
+      if (round === 5) return [5,5];
+      if (round === 6) return [6,5];
+      if (round === 7) return [6,6];
+      if (round === 8) return [7,6];
+      if (round === 9) return [7,7];
+      if (round === 10) return [8,7];
+      if (round === 11) return [8,8];
+      if (round === 12) return [9,8];
+      if (round === 13) return [9,9];
+      if (round === 14) return [10,9];
+      return [10,10]; // rounds 15–20
+    }
+
+    function startGame() {
+      usedPairs = [];
+      round = 1;
+      document.getElementById("playAgainBtn").style.display = "none";
+      nextRound();
+    }
+
+    function nextRound() {
+      if (round > maxRounds) {
+        document.getElementById("progress").textContent = "";
+        document.getElementById("message").textContent = "🎉 Well done! You finished all 20 rounds!";
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("playAgainBtn").style.display = "inline-block";
+        return;
+      }
+
+      document.getElementById("progress").textContent = `Round ${round} of ${maxRounds}`;
+      document.getElementById("message").textContent = "";
+      document.getElementById("nextBtn").style.display = "none";
+
+      // Pick emoji pair not used yet
+      if (usedPairs.length === emojiPairsMaster.length) {
+        usedPairs = []; // reshuffle when all used
+      }
+      let availablePairs = emojiPairsMaster.filter(p => !usedPairs.includes(p.toString()));
+      currentPair = availablePairs[Math.floor(Math.random() * availablePairs.length)];
+      usedPairs.push(currentPair.toString());
+
+      let [rows, cols] = gridSizeForRound(round);
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      grid.style.gridTemplateColumns = `repeat(${cols}, 60px)`;
+
+      const totalCells = rows * cols;
+      correctIndex = Math.floor(Math.random() * totalCells);
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement("div");
+        cell.className = "emoji";
+        cell.textContent = (i === correctIndex) ? currentPair[1] : currentPair[0];
+        cell.onclick = () => checkAnswer(i, cell);
+        grid.appendChild(cell);
+      }
+    }
+
+    function checkAnswer(index, element) {
+      if (index === correctIndex) {
+        element.classList.add("correct");
+        document.getElementById("message").textContent = "✅ Correct!";
+        document.getElementById("nextBtn").style.display = "inline-block";
+        round++; // ✅ Increase round here
+      } else {
+        document.getElementById("message").textContent = "❌ Try again!";
+      }
+    }
+
+    function showAnswer() {
+      const grid = document.getElementById("grid").children;
+      grid[correctIndex].classList.add("correct");
+      document.getElementById("message").textContent = "The odd one is highlighted!";
+      document.getElementById("nextBtn").style.display = "inline-block";
+      round++; // ✅ Count round even when answer is shown
+    }
+
+    function readAloud() {
+      let msg = new SpeechSynthesisUtterance(instructions);
+      window.speechSynthesis.speak(msg);
+    }
+
+    startGame();
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("attention");
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("attention");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

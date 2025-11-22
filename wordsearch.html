@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Word Search</title>
+  <style>
+    body {
+      background-color: #ffe5b4; /* pastel orange */
+      font-family: "Poppins", sans-serif;
+      color: #001f5c; /* navy blue */
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      font-size: 32px;
+      color: #001f5c;
+      margin-top: 30px;
+    }
+    .top-buttons {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    .top-buttons button {
+      background-color: #ffd194; /* slightly darker orange */
+      border: none;
+      padding: 10px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #001f5c;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .top-buttons button:hover { background-color: #ffc47d; }
+
+    .container { 
+      margin-top: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls { margin-bottom: 15px; }
+    select, button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #001f5c;
+      font-size: 14px;
+      color: #001f5c;
+      background-color: white;
+      cursor: pointer;
+    }
+
+    /* Squoval background */
+    .wordsearch-wrapper {
+      background-color: white;
+      border-radius: 30px;
+      padding: 25px 35px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      display: inline-block;
+    }
+
+    table { 
+      margin: 10px auto; 
+      border-collapse: collapse; 
+    }
+    td {
+      width: 38px; height: 38px;
+      border: 1px solid #001f5c;
+      text-align: center; font-size: 18px;
+      cursor: pointer; user-select: none;
+      background: transparent;
+      transition: 0.12s;
+    }
+    td.selected { background-color: #ffd194; } /* pastel highlight */
+    td.hint { background-color: #fff2cc; }     /* hint */
+    td.correct { background-color: #cfead6; }  /* found words - greenish */
+
+    .word-list { margin-top: 10px; font-size: 16px; }
+    .message { margin-top: 10px; font-weight: 600; font-size: 16px; color: #001f5c; }
+  </style>
+</head>
+<body>
+  <div class="top-buttons">
+    <button onclick="window.location.href='settings.html'">⚙️ Settings</button>
+    <button onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+    <button id="readBtn">🔊 Read Aloud</button>
+  </div>
+
+  <h1>Word Search</h1>
+
+  <div class="container">
+    <div class="controls">
+      <label for="difficulty">Difficulty: </label>
+      <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button id="newBtn">🔄 New Word Search</button>
+      <button id="checkBtn">✅ Check</button>
+      <button id="hintBtn">💡 Hint</button>
+    </div>
+
+    <div class="wordsearch-wrapper">
+      <div id="wordSearchGrid"></div>
+    </div>
+
+    <div class="word-list">
+      <strong>Find these words:</strong>
+      <div id="wordList"></div>
+    </div>
+
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    const wordPools = {
+      easy: ["CAT","SUN","DOG","CAR","HAT","BEE","CUP","BED","MAP","PEN","BUS","FOX","JAR","PIE","BUS"],
+      medium: ["HOUSE","APPLE","TRAIN","PLANT","CLOUD","RIVER","CHAIR","BREAD","SNAKE","LIGHT","BRUSH","SHEEP","MUSIC","SMILE","PLATE"],
+      hard: ["ELEPHANT","COMPUTER","TEACHER","MOUNTAIN","RAINBOW","NOTEBOOK","HOSPITAL","LANGUAGE","TELEPHONE","DICTIONARY","EXERCISE","CHOCOLATE","AIRPLANE","TELEVISION","NEWSPAPER"]
+    };
+
+    let size = 0;
+    let grid = [];
+    let placedWords = [];
+    let hintIndex = 0;
+
+    const directions = [
+      [0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]
+    ];
+
+    function getRandomWords(poolName, count=5) {
+      const pool = [...wordPools[poolName]];
+      const picked = [];
+      while (picked.length < count && pool.length) {
+        const i = Math.floor(Math.random() * pool.length);
+        picked.push(pool.splice(i,1)[0]);
+      }
+      return picked;
+    }
+
+    function initGrid(n) { grid = Array.from({length:n}, ()=>Array(n).fill('')); }
+
+    function canPlace(word, r, c, dr, dc, n) {
+      for (let k=0;k<word.length;k++) {
+        const rr = r + dr*k, cc = c + dc*k;
+        if (rr<0||rr>=n||cc<0||cc>=n) return false;
+        const ch = grid[rr][cc];
+        if (ch && ch!==word[k]) return false;
+      }
+      return true;
+    }
+
+    function placeWord(word, n) {
+      const attempts = 200;
+      for (let a=0;a<attempts;a++) {
+        const [dr,dc] = directions[Math.floor(Math.random()*directions.length)];
+        const rMin = dr===-1 ? word.length-1 : 0;
+        const rMax = dr===1 ? n-word.length : n-1;
+        const cMin = dc===-1 ? word.length-1 : 0;
+        const cMax = dc===1 ? n-word.length : n-1;
+        const r = Math.floor(Math.random()*(rMax - rMin +1)) + rMin;
+        const c = Math.floor(Math.random()*(cMax - cMin +1)) + cMin;
+        if (canPlace(word,r,c,dr,dc,n)) {
+          for (let k=0;k<word.length;k++) grid[r+dr*k][c+dc*k]=word[k];
+          return {word,row:r,col:c,dir:[dr,dc]};
+        }
+      }
+      return null;
+    }
+
+    function fillEmpty(n) {
+      const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      for (let i=0;i<n;i++) for (let j=0;j<n;j++) if(!grid[i][j]) grid[i][j]=letters[Math.floor(Math.random()*letters.length)];
+    }
+
+    function generateWordSearch() {
+      document.getElementById('message').textContent='';
+      hintIndex=0;
+      const difficulty=document.getElementById('difficulty').value;
+      const words=getRandomWords(difficulty,5).map(w=>w.toUpperCase());
+      size=difficulty==='easy'?9:difficulty==='medium'?11:13;
+      let success=false, tries=0;
+      while(!success && tries<50){
+        tries++;
+        initGrid(size);
+        placedWords=[];
+        let fail=false;
+        for(const w of words){
+          const p=placeWord(w,size);
+          if(!p){fail=true;break;}
+          placedWords.push(p);
+        }
+        if(!fail) success=true;
+      }
+      if(!success){document.getElementById('message').textContent='Could not place words — try New again.';return;}
+      fillEmpty(size);
+      renderGrid();
+      document.getElementById('wordList').textContent=words.join(', ');
+    }
+
+function renderGrid() {
+  const container = document.getElementById('wordSearchGrid');
+  container.innerHTML = '';
+  const table = document.createElement('table');
+
+  let isMouseDown = false;
+
+  // Stop selection when mouse is released anywhere
+  document.addEventListener('mouseup', () => { isMouseDown = false; });
+
+  for (let i = 0; i < size; i++) {
+    const tr = document.createElement('tr');
+    for (let j = 0; j < size; j++) {
+      const td = document.createElement('td');
+      td.textContent = grid[i][j];
+      td.dataset.r = i;
+      td.dataset.c = j;
+
+      // Drag / click selection
+      td.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        isMouseDown = true;
+        td.classList.toggle('selected'); // toggle on first click
+      });
+
+      td.addEventListener('mouseover', () => {
+        if (isMouseDown) td.classList.add('selected'); // add while dragging
+      });
+
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+  container.appendChild(table);
+}
+
+    function checkAnswers(){
+      const table=document.querySelector('table');
+      if(!table)return;
+      document.querySelectorAll('td.correct').forEach(c=>c.classList.remove('correct'));
+      let correctCount=0;
+      for(const p of placedWords){
+        const {word,row,col,dir}=p;const [dr,dc]=dir;
+        let full=true;
+        for(let k=0;k<word.length;k++){
+          const r=row+dr*k,c=col+dc*k;
+          if(!table.rows[r].cells[c].classList.contains('selected')){full=false;break;}
+        }
+        if(full){
+          for(let k=0;k<word.length;k++){
+            const r=row+dr*k,c=col+dc*k;
+            table.rows[r].cells[c].classList.add('correct');
+          }
+          correctCount++;
+        }
+      }
+      const msg=document.getElementById('message');
+      msg.textContent=correctCount===placedWords.length?`🎉 Great job! You found all ${placedWords.length} words!`:`You found ${correctCount} out of ${placedWords.length} words.`;
+    }
+
+    function giveHint(){
+      const table=document.querySelector('table');
+      if(!table)return;
+      document.querySelectorAll('td.hint').forEach(c=>c.classList.remove('hint'));
+      const remaining=placedWords.filter(p=>{
+        const {word,row,col,dir}=p;
+        for(let k=0;k<word.length;k++){
+          const r=row+dir[0]*k,c=col+dir[1]*k;
+          if(!table.rows[r].cells[c].classList.contains('selected'))return true;
+        }
+        return false;
+      });
+      if(!remaining.length){document.getElementById('message').textContent="You’ve already found all the words — no more hints needed!";return;}
+      const pick=remaining[hintIndex%remaining.length];
+      hintIndex++;
+      const r=pick.row,c=pick.col;
+      table.rows[r].cells[c].classList.add('hint');
+      document.getElementById('message').textContent=`Hint: first letter of "${pick.word}" is highlighted.`;
+    }
+
+    document.getElementById('readBtn').addEventListener('click',()=>{
+      const t="Welcome to Word Search. Choose a difficulty, find the hidden words in the grid. Click letters to select them. Press Check to mark found words or use Hint for a letter clue.";
+      const u=new SpeechSynthesisUtterance(t);
+      u.lang='en-US';
+      speechSynthesis.speak(u);
+    });
+
+    document.getElementById('newBtn').addEventListener('click',generateWordSearch);
+    document.getElementById('checkBtn').addEventListener('click',checkAnswers);
+    document.getElementById('hintBtn').addEventListener('click',giveHint);
+
+    generateWordSearch();
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("attention");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

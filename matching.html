@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Matching Pairs</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #ffe7ba;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #1a1a80;
+      margin-bottom: 10px;
+    }
+
+    h3 {
+      color: #333;
+      font-weight: normal;
+      margin-top: 0;
+    }
+
+    .stats {
+      margin: 20px 0;
+      font-size: 18px;
+      color: #1a1a80;
+    }
+
+    .game-board {
+      display: grid;
+      row-gap: 10px;
+      column-gap: 60px;
+      justify-content: center;
+      margin: 10px auto;
+    }
+
+    .card {
+      width: 150px;
+      height: 150px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+
+    .card.flipped {
+      background-color: #c7b8ff;
+      transform: rotateY(180deg);
+    }
+
+    .hidden {
+      visibility: hidden;
+    }
+
+    /* 🔹 Top bar */
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .top-button {
+      background-color: #f2c674;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .top-button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <!-- 🔹 Top bar -->
+  <div class="top-bar">
+    <a href="settings.html" class="top-button">⚙️ Settings</a>
+    <a href="personalprojectwebsite.html" class="top-button">⬅️ Back to Home</a>
+    <button class="top-button" onclick="readAloud()">🔊 Read Aloud</button>
+  </div>
+
+  <h1>Matching Pairs</h1>
+  <h3>Flip the cards to find all the pairs!</h3>
+  <div class="stats">
+    Level: <span id="level">1</span> |
+    Moves: <span id="moves">0</span>
+  </div>
+  <div class="game-board" id="game-board"></div>
+
+  <script>
+    const board = document.getElementById("game-board");
+    const movesEl = document.getElementById("moves");
+    const levelEl = document.getElementById("level");
+
+    let moves = 0;
+    let level = 1;
+    let flippedCards = [];
+    let matchedPairs = 0;
+
+    const levels = {
+      1: 8,   // 4 pairs
+      2: 12,  // 6 pairs
+      3: 18   // 9 pairs
+    };
+
+    function generateCards(numCards) {
+      const emojis = ["🍎","🍌","🍇","🍉","🍒","🍍","🥝","🥕","🍓","🍑","🍋","🍊"];
+      let selected = emojis.slice(0, numCards/2);
+      let pairSet = [...selected, ...selected];
+      return shuffle(pairSet);
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startLevel() {
+      board.innerHTML = "";
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      movesEl.textContent = moves;
+      levelEl.textContent = level;
+
+      let numCards = levels[level];
+      let cards = generateCards(numCards);
+
+      // grid layout depending on numCards
+      if (numCards === 8) board.style.gridTemplateColumns = "repeat(4, 150px)";
+      if (numCards === 12) board.style.gridTemplateColumns = "repeat(4, 150px)";
+      if (numCards === 18) board.style.gridTemplateColumns = "repeat(6, 150px)";
+
+      cards.forEach(symbol => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.symbol = symbol;
+        card.textContent = "";
+        card.addEventListener("click", flipCard);
+        board.appendChild(card);
+      });
+    }
+
+    function flipCard() {
+      if (flippedCards.length === 2 || this.classList.contains("flipped")) return;
+
+      this.classList.add("flipped");
+      this.textContent = this.dataset.symbol;
+      flippedCards.push(this);
+
+      if (flippedCards.length === 2) {
+        moves++;
+        movesEl.textContent = moves;
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      let [card1, card2] = flippedCards;
+
+      if (card1.dataset.symbol === card2.dataset.symbol) {
+        matchedPairs++;
+        flippedCards = [];
+        if (matchedPairs === levels[level] / 2) {
+          setTimeout(nextLevel, 800);
+        }
+      } else {
+        setTimeout(() => {
+          card1.classList.remove("flipped");
+          card2.classList.remove("flipped");
+          card1.textContent = "";
+          card2.textContent = "";
+          flippedCards = [];
+        }, 1000);
+      }
+    }
+
+    function nextLevel() {
+      if (level < 3) {
+        level++;
+        startLevel();
+      } else {
+        // All levels done - show only the Play Again button centered
+        board.innerHTML = `
+          <div style="
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            width: 100%;
+            margin-top: 40px;
+          ">
+            <button 
+              style="
+                padding: 12px 24px; 
+                font-size: 18px; 
+                border: none; 
+                border-radius: 8px; 
+                background-color: #665aff; 
+                color: white; 
+                cursor: pointer;
+              " 
+              onclick="restartGame()"
+            >
+              Play Again
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function restartGame() {
+      level = 1;
+      startLevel();
+    }
+
+    // 🔊 Read Aloud
+    function readAloud() {
+      const text = "On the screen are a bunch of cards. To play the game flip two cards at a time and try to remember their positions. Your goal is to match all the pairs in as few moves as possible.";
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-US";
+      window.speechSynthesis.speak(speech);
+    }
+
+    // Start game
+    startLevel();
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("shortTermMemory");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

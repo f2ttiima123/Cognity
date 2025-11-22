@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Not Available</title>
+
+<style>
+    body {
+        background-color: #ffeaa7;
+        font-family: Arial, sans-serif;
+        color: #1a1a80;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Top-right button container */
+    .top-buttons {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        gap: 20px;
+    }
+
+    .btn {
+        padding: 15px 20px;
+        border-radius: 20px;
+        background-color: #533fdf;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 20px;
+        font-weight: normal; /* not bold */
+        transition: 0.2s ease;
+    }
+
+    .btn:hover {
+        background-color: #3f30b8;
+    }
+
+    /* Center the text vertically + horizontally */
+    .center-text {
+        margin: auto;   
+        text-align: center;
+    }
+
+    .center-text h1 {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    .center-text p {
+        font-size: 26px;
+    }
+</style>
+</head>
+<body>
+
+    <!-- Top Buttons -->
+    <div class="top-buttons">
+        <button class="btn" onclick="window.location.href='settings.html'">⚙️ Settings</button>
+        <button class="btn" onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+        <button class="btn" onclick="readAloud()">🔊 Read Aloud</button>
+    </div>
+
+    <div class="center-text">
+        <h1>Feature Not Available</h1>
+        <p id="message">This page is currently not available.</p>
+    </div>
+
+<script>
+function readAloud() {
+    const text = document.getElementById('message').innerText;
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = 'en-US';
+    window.speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>

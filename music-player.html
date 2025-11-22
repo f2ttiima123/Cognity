@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Music Player</title>
+</head>
+<body style="margin:0; padding:0;">
+
+<!-- 🔹 The REAL audio engine (Line A) -->
+<audio id="bgAudio" loop></audio>
+
+<!-- 🔹 Load the shared music.js file -->
+<script src="music.js"></script>
+
+<script>
+  const audio = document.getElementById("bgAudio");
+
+  // Load saved settings
+  const savedTrack = localStorage.getItem("bgMusic") || "music/calm1.mp3";
+  const savedTime = parseFloat(localStorage.getItem("bgMusicTime")) || 0;
+  const isMuted = localStorage.getItem("bgMuted") === "true";
+
+  // Set the music track src
+  audio.src = savedTrack;
+
+  // When metadata loads, resume from saved time
+  audio.addEventListener("loadedmetadata", () => {
+    audio.currentTime = savedTime;
+    if (!isMuted) audio.play().catch(() => {});
+  });
+
+  // Save the current time every 0.5 seconds
+  setInterval(() => {
+    localStorage.setItem("bgMusicTime", audio.currentTime);
+  }, 500);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maze Game — Personal Project</title>
+<style>
+  :root{
+    --bg:#e0f2ff;
+    --accent:#1a1a80;
+    --button-bg:#bfb9ff;
+    --button-color:#1a1a80;
+    --top-btn-bg:#4675b8;
+    --top-btn-color:#fff;
+    --card-bg:#ffffff;
+  }
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Arial;
+    background:var(--bg);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* Fixed left scoreboard (moved slightly left) */
+  .scoreboard{
+    position:fixed;
+    top:50%;
+    left:130px; /* moved left */
+    transform:translateY(-50%);
+    background:var(--card-bg);
+    color:var(--accent);
+    padding:16px 24px;
+    border-radius:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.1);
+    font-weight:600;
+    text-align:center;
+    width:150px;
+  }
+  .scoreboard h3{
+    margin-top:0;
+    font-size:20px;
+    color:var(--accent);
+  }
+  .scoreboard p{
+    font-size:18px;
+    margin:8px 0 0 0;
+  }
+
+  /* Top-right buttons */
+  .top-buttons{
+    position:absolute;
+    top:20px;
+    right:20px;
+    display:flex;
+    gap:10px;
+  }
+  .top-buttons button{
+    padding:10px 16px;
+    border-radius:10px;
+    border:none;
+    background:var(--top-btn-bg);
+    color:var(--top-btn-color);
+    cursor:pointer;
+    font-weight:600;
+    font-size:15px;
+  }
+
+  .wrap{
+    text-align:center;
+  }
+  canvas{
+    background:#f7f6ff;
+    display:block;
+    margin:12px auto;
+    border-radius:8px;
+  }
+  button#generateBtn{
+    padding:10px 16px;
+    border-radius:12px;
+    border:none;
+    background:var(--button-bg);
+    color:var(--button-color);
+    cursor:pointer;
+    font-weight:600;
+    margin:6px;
+  }
+  #message{
+    color:#1db07a;
+    font-weight:600;
+    margin-top:8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Scoreboard -->
+<div class="scoreboard">
+  <h3>Scoreboard</h3>
+  <p>Mazes Completed: <span id="score">0</span></p>
+</div>
+
+<!-- Top-right buttons -->
+<div class="top-buttons">
+  <button id="settingsBtn">⚙️ Settings</button>
+  <button id="homeBtn">⬅️ Back to Home</button>
+  <button id="readBtn">🔊 Read Aloud</button>
+</div>
+
+<div class="wrap">
+  <h2 style="color:var(--accent); font-size:32px;">Maze</h2>
+  <canvas id="mazeCanvas" width="400" height="400"></canvas>
+  <div>
+    <button id="generateBtn">Generate Maze</button>
+  </div>
+  <p id="message"></p>
+</div>
+
+<script>
+const canvas = document.getElementById('mazeCanvas');
+const ctx = canvas.getContext('2d');
+const rows = 10;
+const cols = 10;
+const cellSize = canvas.width / cols;
+let grid = [];
+let stack = [];
+let player = {x:0,y:0};
+let goal = {x:cols-1,y:rows-1};
+let visited = [];
+let mazesCompleted = 0;
+let mazeCompletedThisRound = false; // ✅ new variable
+
+function generateMaze(){
+    grid = [];
+    visited = [];
+    mazeCompletedThisRound = false; // reset for each new maze
+    for(let y=0;y<rows;y++){
+        let row=[]; let vRow=[];
+        for(let x=0;x<cols;x++){
+            row.push({top:true,right:true,bottom:true,left:true});
+            vRow.push(false);
+        }
+        grid.push(row);
+        visited.push(vRow);
+    }
+    player={x:0,y:0};
+    goal={x:cols-1,y:rows-1};
+    stack=[];
+    carve(0,0);
+    drawMaze();
+    document.getElementById('message').textContent='';
+}
+
+function carve(x,y){
+    visited[y][x]=true;
+    const directions = shuffle(['top','right','bottom','left']);
+    for(let dir of directions){
+        let nx=x, ny=y;
+        if(dir==='top') ny-=1;
+        if(dir==='right') nx+=1;
+        if(dir==='bottom') ny+=1;
+        if(dir==='left') nx-=1;
+        if(nx>=0 && nx<cols && ny>=0 && ny<rows && !visited[ny][nx]){
+            if(dir==='top'){grid[y][x].top=false; grid[ny][nx].bottom=false;}
+            if(dir==='right'){grid[y][x].right=false; grid[ny][nx].left=false;}
+            if(dir==='bottom'){grid[y][x].bottom=false; grid[ny][nx].top=false;}
+            if(dir==='left'){grid[y][x].left=false; grid[ny][nx].right=false;}
+            carve(nx,ny);
+        }
+    }
+}
+
+function shuffle(array){
+    for(let i=array.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+    return array;
+}
+
+function drawMaze(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle='#1a1a80';
+    ctx.lineWidth=2;
+    for(let y=0;y<rows;y++){
+        for(let x=0;x<cols;x++){
+            const cell = grid[y][x];
+            const px=x*cellSize; const py=y*cellSize;
+            if(cell.top){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+cellSize,py);ctx.stroke();}
+            if(cell.right){ctx.beginPath();ctx.moveTo(px+cellSize,py);ctx.lineTo(px+cellSize,py+cellSize);ctx.stroke();}
+            if(cell.bottom){ctx.beginPath();ctx.moveTo(px+cellSize,py+cellSize);ctx.lineTo(px,py+cellSize);ctx.stroke();}
+            if(cell.left){ctx.beginPath();ctx.moveTo(px,py+cellSize);ctx.lineTo(px,py);ctx.stroke();}
+        }
+    }
+    ctx.fillStyle='#d6b3ff';
+    ctx.fillRect(goal.x*cellSize+cellSize*0.2,goal.y*cellSize+cellSize*0.2,cellSize*0.6,cellSize*0.6);
+    drawPlayer();
+}
+
+function drawPlayer(){
+    ctx.fillStyle='#1db07a';
+    ctx.beginPath();
+    ctx.arc(player.x*cellSize+cellSize/2,player.y*cellSize+cellSize/2,cellSize*0.25,0,Math.PI*2);
+    ctx.fill();
+}
+
+function movePlayer(dx,dy){
+    const x=player.x,y=player.y;
+    const cell=grid[y][x];
+    if(dx===-1 && !cell.left) player.x-=1;
+    if(dx===1 && !cell.right) player.x+=1;
+    if(dy===-1 && !cell.top) player.y-=1;
+    if(dy===1 && !cell.bottom) player.y+=1;
+    drawMaze();
+
+    if(player.x===goal.x && player.y===goal.y && !mazeCompletedThisRound){
+        mazeCompletedThisRound = true;
+        mazesCompleted++;
+        document.getElementById('score').textContent = mazesCompleted;
+        document.getElementById('message').textContent='🎉 You reached the goal!';
+    }
+}
+
+document.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowUp') movePlayer(0,-1);
+    if(e.key==='ArrowDown') movePlayer(0,1);
+    if(e.key==='ArrowLeft') movePlayer(-1,0);
+    if(e.key==='ArrowRight') movePlayer(1,0);
+});
+
+document.getElementById('generateBtn').addEventListener('click',generateMaze);
+generateMaze();
+
+document.getElementById('settingsBtn').addEventListener('click',()=>{window.location.href='settings.html';});
+document.getElementById('homeBtn').addEventListener('click',()=>{window.location.href='personalprojectwebsite.html';});
+document.getElementById('readBtn').addEventListener('click',()=>{
+    const instructions = "Use the arrow keys to move the green circle. Reach the purple square to win. Press Generate Maze to create a new maze.";
+    const utter = new SpeechSynthesisUtterance(instructions);
+    speechSynthesis.speak(utter);
+});
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("visuospatial");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

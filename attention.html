@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Attention</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="music.js" defer></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #ecebff;
+      margin: 0;
+      padding: 0;
+    }
+
+    h2 {
+      margin-top: 40px;
+      color: #1a1a80;
+    }
+
+    .squoval-container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 75px;
+      flex-wrap: wrap;
+    }
+
+    .squoval {
+      width: 280px;
+      height: 320px;
+      border-radius: 40px;
+      display: flex;
+      flex-direction: column; /* image on top, text at bottom */
+      align-items: center;
+      justify-content: space-between;
+      font-size: 22px;
+      font-weight: bold;
+      color: #1a1a80;
+      padding: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+      background: white;
+    }
+
+    .squoval:hover {
+      transform: scale(1.05);
+    }
+
+    .squoval img {
+      width: 240px;   /* bigger images */
+      height: auto;   /* keeps proportions */
+      object-fit: contain;
+      margin-top: 10px;
+    }
+
+    .squoval-text {
+      margin-bottom: 10px;
+    }
+
+    .squoval1 { background-color: #c6d8fb; }
+    .squoval2 { background-color: #ffe7ba; }
+    .squoval3 { background-color: #c4c0f4; }
+
+    /* Top-right buttons */
+    .top-right-buttons {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .top-right-buttons a,
+    .top-right-buttons button {
+      background-color: #665aff;
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .top-right-buttons a:hover,
+    .top-right-buttons button:hover {
+      background-color: #5146cc;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Right Buttons -->
+  <div class="top-right-buttons">
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="personalprojectwebsite.html">⬅️ Back to Home</a>
+    <button onclick="speakText()">🔊 Read Aloud</button>
+  </div>
+
+  <!-- Page Title -->
+  <h2 class="attention-heading">Attention</h2>
+  <h3 class="attention-subheading">Choose an activity to practice attention</h3>
+
+<!-- Squovals -->
+<div class="squoval-container">
+  <a href="oddoneout.html" class="squoval squoval1">
+    <img src="images/oddoneout.png" alt="Odd One Out" />
+    <div class="squoval-text">Odd One Out</div>
+  </a>
+
+  <a href="donttap.html" class="squoval squoval2">
+    <img src="images/donttap.png" alt="Don't Tap" />
+    <div class="squoval-text">Don't Tap</div>
+  </a>
+
+  <a href="wordsearch.html" class="squoval squoval3">
+    <img src="images/wordsearch.png" alt="Word Search" />
+    <div class="squoval-text">Word Search</div>
+  </a>
+</div>
+
+  <script>
+    function speakText() {
+      const message = "Choose an activity to practice attention. Odd One Out, Don't Tap or Spot the Difference.";
+      const speech = new SpeechSynthesisUtterance(message);
+      speech.lang = "en-US";
+      speech.rate = 1;
+      window.speechSynthesis.speak(speech);
+    }
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("attention");
+</script>
+  <iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Categorize Me! — Personal Project</title>
+<style>
+  :root {
+    --bg: #e5fbff;
+    --card: #ffffff;
+    --navy: #1a1a80;
+    --accent: #4675b8;
+    --muted: #6b6b6b;
+    --item-bg: #cfefff;
+  }
+
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg);
+    color: var(--navy);
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px;
+    box-sizing: border-box;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1000px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 36px;
+    margin: 8px 0 12px 0;
+  }
+
+  .instructions {
+    font-size: 16px;
+    margin-bottom: 18px;
+    font-weight: 400;
+  }
+
+  /* Top-right buttons */
+  .top-buttons {
+    position: fixed;
+    top: 20px; right: 20px;
+    display: flex; gap: 12px; z-index: 999;
+  }
+  .top-buttons button {
+    width: 140px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .round-info {
+    margin-bottom: 18px;
+    font-size: 18px;
+  }
+
+  .categories {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .category {
+    flex: 1 1 150px;
+    min-width: 150px;
+    background: var(--card);
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    min-height: 200px;
+  }
+
+  .category h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(26,26,128,0.2);
+    padding-bottom: 4px;
+  }
+
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .item {
+    background: var(--item-bg);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: grab;
+    user-select: none;
+    font-weight: 500;
+  }
+
+  .item.dragging {
+    opacity: 0.6;
+  }
+
+  .status {
+    margin-top: 12px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .controls {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .controls button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+
+</style>
+</head>
+<body>
+  <!-- Top buttons -->
+  <div class="top-buttons">
+    <button onclick="window.location.href='settings.html'">⚙️ Settings</button>
+    <button onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+    <button onclick="readInstructions()">🔊 Read Aloud</button>
+  </div>
+
+  <div class="container">
+    <h1>Categorize Me!</h1>
+    <p class="instructions">You will see a list of mixed items. Drag and drop them into the correct categories based on what they have in common.</p>
+    <p class="round-info">Round <span id="roundNumber">1</span></p>
+
+    <div class="categories" id="categoriesContainer"></div>
+
+    <div class="items" id="itemsContainer"></div>
+
+    <div class="status" id="statusText">Drag all items to the correct categories.</div>
+
+    <div class="controls">
+      <button id="checkBtn">✅ Check</button>
+      <button id="nextBtn">⏭️ Next Round</button>
+    </div>
+  </div>
+
+<script>
+const rounds = [
+  { 
+    categories: ["Fruits", "Animals", "Tools"], 
+    items: ["Apple","Banana","Cat","Dog","Hammer","Screwdriver"] 
+  },
+  { 
+    categories: ["Fruits","Animals","Tools","Vehicles","Clothes"], 
+    items: ["Apple","Banana","Grapes","Cat","Dog","Cow","Hammer","Screwdriver","Car","Bike","Shirt","Pants"] 
+  },
+  { 
+    categories: ["Fruits","Animals","Tools","Vehicles","Clothes","Colors","Countries"], 
+    items: ["Apple","Banana","Grapes","Cat","Dog","Cow","Hammer","Screwdriver","Car","Bike","Bus","Shirt","Pants","Jacket","Red","Blue","Green","USA","France","Japan"] 
+  }
+];
+
+let currentRound = 0;
+
+const categoriesContainer = document.getElementById("categoriesContainer");
+const itemsContainer = document.getElementById("itemsContainer");
+const statusText = document.getElementById("statusText");
+const roundNumberEl = document.getElementById("roundNumber");
+
+function loadRound(index) {
+  currentRound = index;
+  const round = rounds[currentRound];
+  roundNumberEl.textContent = currentRound+1;
+
+  // Clear containers
+  categoriesContainer.innerHTML = "";
+  itemsContainer.innerHTML = "";
+  statusText.textContent = "Drag all items to the correct categories.";
+
+  // Create categories
+  round.categories.forEach(cat => {
+    const div = document.createElement("div");
+    div.className = "category";
+    div.dataset.name = cat;
+    div.innerHTML = `<h3>${cat}</h3>`;
+    div.addEventListener("dragover", e => e.preventDefault());
+    div.addEventListener("drop", dropItem);
+    categoriesContainer.appendChild(div);
+  });
+
+  // Shuffle items
+  const shuffledItems = round.items.sort(() => Math.random()-0.5);
+
+  // Create draggable items
+  shuffledItems.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.draggable = true;
+    div.textContent = item;
+    div.dataset.name = item;
+    div.addEventListener("dragstart", dragStart);
+    div.addEventListener("dragend", dragEnd);
+    itemsContainer.appendChild(div);
+  });
+}
+
+// Drag & Drop functions
+let draggedItem = null;
+function dragStart(e){ draggedItem = e.target; e.target.classList.add("dragging"); }
+function dragEnd(e){ draggedItem = null; e.target.classList.remove("dragging"); }
+
+function dropItem(e){
+  e.preventDefault();
+  if(draggedItem){
+    e.currentTarget.appendChild(draggedItem);
+  }
+}
+
+// Check solution
+document.getElementById("checkBtn").addEventListener("click", ()=>{
+  const round = rounds[currentRound];
+  let allCorrect = true;
+  const categories = document.querySelectorAll(".category");
+  categories.forEach(cat=>{
+    const catName = cat.dataset.name;
+    Array.from(cat.children).forEach(child=>{
+      if(child.classList.contains("item")){
+        if(!round.categories.includes(catName) || !round.items.includes(child.dataset.name)){
+          allCorrect = false;
+        }
+        // simple check: match category by item type
+        if(catName==="Fruits" && !["Apple","Banana","Grapes"].includes(child.dataset.name)) allCorrect=false;
+        if(catName==="Animals" && !["Cat","Dog","Cow"].includes(child.dataset.name)) allCorrect=false;
+        if(catName==="Tools" && !["Hammer","Screwdriver"].includes(child.dataset.name)) allCorrect=false;
+        if(catName==="Vehicles" && !["Car","Bike","Bus"].includes(child.dataset.name)) allCorrect=false;
+        if(catName==="Clothes" && !["Shirt","Pants","Jacket"].includes(child.dataset.name)) allCorrect=false;
+        if(catName==="Colors" && !["Red","Blue","Green"].includes(child.dataset.name)) allCorrect=false;
+        if(catName==="Countries" && !["USA","France","Japan"].includes(child.dataset.name)) allCorrect=false;
+      }
+    });
+  });
+  statusText.textContent = allCorrect ? "🎉 Correct! Well done." : "Some items are in the wrong categories. Try again.";
+});
+
+// Next round
+document.getElementById("nextBtn").addEventListener("click", ()=>{
+  if(currentRound < rounds.length-1) loadRound(currentRound+1);
+  else loadRound(0);
+});
+
+// Read instructions
+function readInstructions(){
+  const msg = "You will see a list of mixed items. Drag and drop them into the correct categories based on what they have in common.";
+  const speech = new SpeechSynthesisUtterance(msg);
+  window.speechSynthesis.speak(speech);
+}
+
+// Initial load
+loadRound(0);
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("logicalReasoning");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catch the Falling Object</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #ebfff9; /* mint background */
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+      color: #1a1a80; /* navy blue text */
+    }
+
+    /* Top buttons */
+    #top-buttons {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .top-btn {
+      background-color: #629485;
+      border: none;
+      border-radius: 20px;
+      color: #ffffff;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 6px rgba(26, 26, 128, 0.1);
+    }
+
+    .top-btn:hover {
+      background-color: #74ffcb;
+      color: #1a1a80;
+      transform: scale(1.05);
+    }
+
+    /* Progress Box */
+    #progress-box {
+      position: absolute;
+      left: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 230px;
+      height: 280px;
+      background-color: #ffffff;
+      border: 2px solid #b8e2d3;
+      border-radius: 25px;
+      box-shadow: 0 4px 10px rgba(26, 26, 128, 0.15);
+      padding: 15px;
+      color: #1a1a80;
+      overflow-y: auto;
+      text-align: center;
+    }
+
+    #progress-box h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #1a1a80;
+    }
+
+    #progress-list {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+      text-align: left;
+    }
+
+    /* Game area */
+    #game-container {
+      position: absolute;
+      left: 320px;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+      width: 600px;
+    }
+
+    #game {
+      position: relative;
+      width: 750px;
+      height: 400px;
+      background-color: #ffffff;
+      margin: auto;
+      overflow: hidden;
+      border-radius: 15px;
+      border: 2px solid #b8e2d3;
+      box-shadow: 0 4px 10px rgba(26, 26, 128, 0.15);
+    }
+
+    #paddle {
+      position: absolute;
+      bottom: 10px;
+      width: 100px;
+      height: 20px;
+      background-color: #629485;
+      border-radius: 10px;
+    }
+
+    #object {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background-color: #74ffcb;
+      border-radius: 50%;
+    }
+
+    #scoreboard {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      font-size: 18px;
+      color: #1a1a80;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Buttons -->
+  <div id="top-buttons">
+    <button class="top-btn" onclick="openSettings()">⚙️ Settings</button>
+    <button class="top-btn" onclick="goHome()">⬅️ Back to Home</button>
+    <button class="top-btn" onclick="toggleReadAloud()">🔊 Read Aloud</button>
+  </div>
+
+  <!-- Progress Box -->
+  <div id="progress-box">
+    <h2>Progress</h2>
+    <ul id="progress-list"></ul>
+  </div>
+
+  <!-- Game Area -->
+  <div id="game-container">
+    <h1 style="color: #1a1a80;">Catch the Falling Object</h1>
+
+    <div id="game">
+      <div id="paddle"></div>
+      <div id="object"></div>
+    </div>
+
+    <div id="scoreboard">
+      <span id="score">Score: 0</span>
+      <span id="missed">Missed: 0</span>
+      <span id="timer">Time: 60s</span>
+    </div>
+  </div>
+
+  <script>
+    const paddle = document.getElementById("paddle");
+    const object = document.getElementById("object");
+    const game = document.getElementById("game");
+    const scoreDisplay = document.getElementById("score");
+    const missedDisplay = document.getElementById("missed");
+    const timerDisplay = document.getElementById("timer");
+    const progressList = document.getElementById("progress-list");
+
+    let gameWidth = game.clientWidth;
+    let paddleX = (gameWidth - 100) / 2;
+    let score = 0;
+    let missed = 0;
+    let keys = {};
+    let timeLeft = 60;
+    let gameActive = true;
+    let round = 1;
+
+    paddle.style.left = paddleX + "px";
+    resetObject();
+
+    // arrow key movement
+    document.addEventListener("keydown", (e) => (keys[e.key] = true));
+    document.addEventListener("keyup", (e) => (keys[e.key] = false));
+
+    function movePaddle() {
+      if (keys["ArrowLeft"]) paddleX -= 6;
+      if (keys["ArrowRight"]) paddleX += 6;
+      paddleX = Math.max(0, Math.min(gameWidth - 100, paddleX));
+      paddle.style.left = paddleX + "px";
+      requestAnimationFrame(movePaddle);
+    }
+    movePaddle();
+
+    // dragging movement
+    let dragging = false;
+
+    game.addEventListener("mousedown", (e) => {
+      dragging = true;
+      moveWithMouse(e);
+    });
+
+    game.addEventListener("mousemove", (e) => {
+      if (dragging) moveWithMouse(e);
+    });
+
+    document.addEventListener("mouseup", () => (dragging = false));
+
+    // touch support
+    game.addEventListener("touchstart", (e) => {
+      dragging = true;
+      moveWithTouch(e);
+    });
+    game.addEventListener("touchmove", (e) => {
+      if (dragging) moveWithTouch(e);
+    });
+    document.addEventListener("touchend", () => (dragging = false));
+
+    function moveWithMouse(e) {
+      const rect = game.getBoundingClientRect();
+      paddleX = e.clientX - rect.left - paddle.offsetWidth / 2;
+      paddleX = Math.max(0, Math.min(gameWidth - 100, paddleX));
+      paddle.style.left = paddleX + "px";
+    }
+
+    function moveWithTouch(e) {
+      const rect = game.getBoundingClientRect();
+      const touch = e.touches[0];
+      paddleX = touch.clientX - rect.left - paddle.offsetWidth / 2;
+      paddleX = Math.max(0, Math.min(gameWidth - 100, paddleX));
+      paddle.style.left = paddleX + "px";
+    }
+
+    // falling object logic
+    function fall() {
+      if (!gameActive) return;
+      let objY = parseInt(object.style.top);
+      objY += 5;
+      object.style.top = objY + "px";
+
+      let paddleY = game.clientHeight - 30;
+      let objLeft = parseInt(object.style.left);
+
+      if (objY >= paddleY && objLeft + 30 >= paddleX && objLeft <= paddleX + 100) {
+        score++;
+        scoreDisplay.textContent = "Score: " + score;
+        resetObject();
+      }
+
+      if (objY > game.clientHeight) {
+        missed++;
+        missedDisplay.textContent = "Missed: " + missed;
+        resetObject();
+      }
+
+      requestAnimationFrame(fall);
+    }
+
+    function resetObject() {
+      object.style.top = "-30px";
+      object.style.left = Math.random() * (gameWidth - 30) + "px";
+    }
+
+    function startTimer() {
+      const timerInterval = setInterval(() => {
+        if (!gameActive) {
+          clearInterval(timerInterval);
+          return;
+        }
+        timeLeft--;
+        timerDisplay.textContent = "Time: " + timeLeft + "s";
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          endRound();
+        }
+      }, 1000);
+    }
+
+    function endRound() {
+      gameActive = false;
+      let total = score + missed;
+      let accuracy = total > 0 ? ((score / total) * 100).toFixed(1) : 0;
+
+      const listItem = document.createElement("li");
+      listItem.textContent = `Round ${round}: ${score} caught, ${missed} missed, Accuracy: ${accuracy}%`;
+      progressList.appendChild(listItem);
+
+      setTimeout(() => {
+        score = 0;
+        missed = 0;
+        timeLeft = 60;
+        scoreDisplay.textContent = "Score: 0";
+        missedDisplay.textContent = "Missed: 0";
+        timerDisplay.textContent = "Time: 60s";
+        round++;
+        gameActive = true;
+        fall();
+        startTimer();
+      }, 2000);
+    }
+
+    // read aloud
+    let reading = false;
+    function toggleReadAloud() {
+      if (!reading) {
+        const msg = new SpeechSynthesisUtterance("Catch the Falling Object. Use arrow keys or drag the paddle to catch the falling balls.");
+        msg.rate = 1;
+        speechSynthesis.speak(msg);
+        reading = true;
+      } else {
+        speechSynthesis.cancel();
+        reading = false;
+      }
+    }
+
+    function goHome() {
+      window.location.href = "personalprojectwebsite.html";
+    }
+
+    function openSettings() {
+      window.location.href = "settings.html";
+    }
+
+    fall();
+    startTimer();
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("reactionTime");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

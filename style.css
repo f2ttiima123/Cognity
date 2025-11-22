@@ -1,0 +1,345 @@
+/* ---------- GENERAL STYLES ---------- */
+body {
+  background-color: #ecebff;
+  font-family: 'Arial', sans-serif;
+  text-align: center;
+  padding: 40px;
+}
+
+h2 {
+  font-family: 'Arial', sans-serif;
+  font-size: 2rem;
+  color: #1a1a80;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.subheading {
+  font-size: 20px;
+  color: #4d4d99;
+  margin-bottom: 28px;
+}
+
+/* ---------- BUTTON GRID STYLES ---------- */
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  justify-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.btn-card {
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  width: 220px;
+  height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-card:hover {
+  transform: translateY(-4px);
+}
+
+.btn-card img {
+  height: 190px;
+  margin-bottom: 16px;
+}
+
+.btn-card p {
+  font-weight: bold;
+  color: #0d0d66;
+  margin: 0;
+  font-size: 23px;
+}
+
+.btn-card {
+  text-decoration: none; /* removes underline */
+  color: inherit;        /* keeps the original text color */
+}
+
+
+/* ---------- BUTTON COLORS ---------- */
+.visuospatial {
+  background-color: #d6c9ff;
+}
+
+.memory {
+  background-color: #ffe4b3;
+}
+
+.reaction {
+  background-color: #c4f5d2;
+}
+
+.reasoning {
+  background-color: #b3f0dc;
+}
+
+.attention {
+  background-color: #cce9ff;
+}
+
+.progress {
+  background-color: #d5d1ff;
+}
+
+/* ---------- SETTINGS PAGE STYLES ---------- */
+.settings-container,
+.settings-container * {
+  font-family: 'Arial', sans-serif;
+}
+
+.settings-container {
+  max-width: 600px;
+  margin: 80px auto;
+  padding: 30px;
+  background-color: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.settings-container h2 {
+  color: #1a1a80;
+  font-size: 26px;
+  margin-bottom: 30px;
+}
+
+.setting-group {
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.setting-group label {
+  display: block;
+  font-weight: bold;
+  color: #0d0d66;
+  margin-bottom: 8px;
+}
+
+.setting-group input[type="text"] {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+.setting-group input[type="file"] {
+  margin-top: 5px;
+}
+
+.profile-pic-preview {
+  display: block;
+  margin-top: 10px;
+  max-width: 100px;
+  border-radius: 50%;
+  border: 2px solid #d5d1ff;
+}
+
+.save-btn {
+  background-color: #1a1a80;
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.save-btn:hover {
+  background-color: #000066;
+}
+.settings-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background-color: #665aff;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 16px;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  transition: background-color 0.2s;
+}
+
+.settings-button:hover {
+  background-color: #665aff;
+}
+
+#volumeSlider {
+  width: 200px;
+  margin-top: 10px;
+  appearance: none;
+  height: 6px;
+  border-radius: 5px;
+  background: #b3adff;
+  outline: none;
+  transition: background 0.3s;
+}
+
+#volumeSlider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #665aff;
+  cursor: pointer;
+}
+
+#volumeSlider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #665aff;
+  cursor: pointer;
+}
+
+.squoval-container {
+  display: flex;
+  justify-content: center;
+  gap: 49px;
+  margin-top: 80px;
+}
+
+.squoval {
+  width: 300px;   /* or whatever size you want */
+  height: 300px;
+  border-radius: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 38px;
+  font-weight: 550;
+  color: navy;
+  text-align: center;
+  padding: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.squoval-label {
+  position: absolute;
+  bottom: 10px;
+  font-family: Arial, sans-serif;
+  font-size: 42px;
+  color: #000080; /* Navy Blue */
+  text-align: center;
+  margin: 0;
+}
+
+.squoval-image {
+  width: 140px;
+  height: auto;
+  margin-bottom: 0cm;
+}
+
+.heading {
+  font-size: 42px;
+  font-family: Arial, sans-serif;
+  color: navy;
+  margin-bottom: 16px;
+}
+.subheading {
+  font-size: 25px;
+  font-family: Arial, sans-serif;
+  color: navy;
+  margin-bottom: 100px;
+}
+/* ---------- ATTENTION PAGE ---------- */
+.attention-heading {
+  font-size: 42px;        /* Bigger heading */
+  color: #1a1a80;         /* Deep blue */
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+/* Layout for game buttons */
+.game-grid {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+/* Style for each game squoval */
+.game-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 30px 50px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.game-card:hover {
+  transform: scale(1.05);
+}
+
+/* Make the game names bigger */
+.game-card h3 {
+  font-size: 28px;
+  color: #1a1a80;
+  margin: 0;
+}
+
+.attention-subheading {
+  font-size: 20px;      /* adjust size if you want */
+  margin-top: -30px;     /* space below main heading */
+  color: #000080;       /* soft dark blue */
+  font-weight: normal;  /* makes it look clean */
+}
+
+.back-button, .read-aloud-button {
+  display: inline-block;
+  margin: 10px 5px;
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #c7b8ff;
+  color: #1a1a80;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.back-button:hover, .read-aloud-button:hover {
+  background-color: #b0a0f5;
+}
+
+.top-right-buttons a {
+  background-color: #665aff;
+  color: white;
+  padding: 14px 22px;   /* 👈 makes button bigger */
+  border-radius: 12px;  /* 👈 rounded corners */
+  text-decoration: none;
+  font-size: 16px;      /* 👈 text size */
+  margin-left: 5px;    /* 👈 space between buttons */
+  display: inline-block;
+}
+.squoval img {
+  width: 240px;   /* make image bigger */
+  height: auto;  /* keep it square */
+  object-fit: contain;
+  margin-top: 10x;
+}
+.squoval1 .squoval-text { font-size: 30px; }
+.squoval2 .squoval-text { font-size: 30px; }
+.squoval3 .squoval-text { font-size: 30px; } /* slightly smaller so it fits */

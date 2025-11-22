@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logical Reasoning — Personal Project</title>
+<style>
+  :root {
+    --bg: #ebebf7;
+    --navy: #1a1a80;
+    --btn-bg: #665aff;
+    --white: #ffffff;
+  }
+
+  body {
+    background-color: var(--bg);
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  header {
+    padding-top: 30px;
+  }
+
+  h1 {
+    font-size: 38px;
+    color: var(--navy);
+    margin-top: 37px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  h2 {
+    font-size: 18px;
+    color: var(--navy);
+    margin: 5px 0 15px 0;
+    font-weight: normal;
+  }
+
+  .top-buttons {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .top-buttons button {
+    background-color: var(--btn-bg);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .squoval-container {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+
+  .squoval {
+    width: 310px;
+    height: 320px;
+    background-color: var(--white);
+    border-radius: 35px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    padding: 18px;
+  }
+
+  .squoval:hover {
+    transform: scale(1.03);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  }
+
+  .squoval img {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .squoval h3 {
+    font-size: 24px;
+    color: var(--navy);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Right Buttons -->
+  <div class="top-buttons">
+    <button onclick="window.location.href='settings.html'">⚙️ Settings</button>
+    <button onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+    <button onclick="readAloud()">🔊 Read Aloud</button>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <h1>Logical Reasoning</h1>
+    <h2>Choose an activity to practice logical reasoning</h2>
+  </header>
+
+  <!-- Squoval Buttons -->
+  <div class="squoval-container">
+    <a class="squoval" href="riddles.html">
+      <img src="images/riddles.png" alt="Riddles Image">
+      <h3>Riddles </h3>
+    </a>
+    <a class="squoval" href="categorize.html">
+      <img src="images/categorize.png" alt="Categorize Image">
+      <h3>Categorize Me!</h3>
+    </a>
+    <a class="squoval" href="sudoku.html">
+      <img src="images/sudoku.png" alt="Sudoku Image">
+      <h3>Sudoku</h3>
+    </a>
+  </div>
+
+  <script>
+    function readAloud() {
+      const text = "Choose an activity to practice logical reasoning.";
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1;
+      utterance.pitch = 1;
+      utterance.lang = 'en-US';
+      speechSynthesis.speak(utterance);
+    }
+  </script>
+  <script src="progress.js"></script>
+<script>
+    updateProgress("logicalReasoning");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

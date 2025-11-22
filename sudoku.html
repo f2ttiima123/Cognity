@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sudoku — Personal Project</title>
+<style>
+  :root{
+    --bg: #a6ddc9;
+    --card: #ffffff;
+    --navy: #1a1a80;
+    --muted: #6b6b6b;
+    --accent: #4a787d;
+    --cell-border: rgba(26,26,128,0.12);
+  }
+
+  html,body{height:100%; margin:0;}
+  body{
+    background:var(--bg);
+    font-family: "Arial, sans-serif", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:var(--navy);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 16px;
+    box-sizing:border-box;
+  }
+
+  .container{
+    width:100%;
+    max-width:980px;
+    text-align:center;
+  }
+
+  h1{
+    margin:8px 0 2px;
+    font-size:36px;
+    font-weight:650;
+    font-style: Poppins, sans-serif;
+  }
+
+  .sub{
+    margin:0 0 18px 0;
+    font-size:16px;
+    color:var(--navy);
+    font-weight:400;
+  }
+
+  .controls{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+
+  .controls button{
+    background:var(--accent);
+    color:white;
+    border:none;
+    padding:10px 16px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+  }
+
+  .controls button.secondary{
+    background:white;
+    color:var(--navy);
+    border:1px solid rgba(26,26,128,0.12);
+  }
+
+  .board-wrap{
+    display:flex;
+    justify-content:center;
+    margin-top:6px;
+  }
+
+  /* board card */
+  .board-card{
+    background:var(--card);
+    padding:18px;
+    border-radius:18px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.06);
+  }
+
+  table.sudoku{
+    border-collapse:collapse;
+    margin:0 auto;
+    background:transparent;
+  }
+
+  table.sudoku td{
+    padding:0;
+    border:1px solid var(--cell-border);
+    background:transparent;
+  }
+
+  /* cell input */
+  .cell{
+    width:48px;
+    height:48px;
+    border:0;
+    outline:none;
+    text-align:center;
+    font-size:20px;
+    font-weight:600;
+    color:var(--navy);
+    background:transparent;
+  }
+
+  /* fixed (prefilled) cells */
+  .fixed .cell{
+    background:transparent;
+    color:var(--navy);
+  }
+
+  /* visual separators for blocks (heavier border) */
+  .thick-right{ border-right:2px solid rgba(26,26,128,0.2); }
+  .thick-bottom{ border-bottom:2px solid rgba(26,26,128,0.2); }
+  .thick-left{ border-left:2px solid rgba(26,26,128,0.2); }
+  .thick-top{ border-top:2px solid rgba(26,26,128,0.2); }
+
+  /* responsive cell sizing */
+  @media (max-width:640px){
+    .cell{ width:40px; height:40px; font-size:18px; }
+  }
+
+  /* correct / wrong feedback */
+  .cell.correct{ background: rgba(0,200,0,0.08); color: #006400; }
+  .cell.wrong{ background: rgba(255,0,0,0.06); color: #9b1c1c; }
+
+  .status{
+    margin-top:12px;
+    font-size:15px;
+    color:var(--muted);
+  }
+
+  .round-tag{
+    display:inline-block;
+    margin-left:10px;
+    font-size:14px;
+    padding:4px 10px;
+    background:rgba(26,26,128,0.08);
+    border-radius:999px;
+    color:var(--navy);
+    vertical-align:middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP-RIGHT BUTTONS -->
+<div style="position: fixed; top: 20px; right: 20px; display: flex; gap: 12px; z-index: 999;">
+  <button style="width:140px; padding:10px; border-radius:10px; background:#4a787d; color:white; border:none; cursor:pointer;"
+          onclick="window.location.href='settings.html'">⚙️ Settings</button>
+  <button style="width:140px; padding:10px; border-radius:10px; background:#4a787d; color:white; border:none; cursor:pointer;"
+          onclick="window.location.href='personalprojectwebsite.html'">⬅️ Back to Home</button>
+  <button style="width:140px; padding:10px; border-radius:10px; background:#4a787d; color:white; border:none; cursor:pointer;"
+          onclick="readInstructions()">🔊 Read Aloud</button>
+</div>
+
+<!-- MAIN CONTAINER -->
+<div class="container">
+  <h1>Sudoku</h1>
+  <p class="sub">Round <span id="roundNumber">1</span> <span class="round-tag" id="roundLabel">4 × 4</span></p>
+
+  <div class="controls">
+    <button id="checkBtn">✅ Check</button>
+    <button id="newBtn">🔄 New Puzzle</button>
+    <button id="nextBtn">⏭️ Next Round</button>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board-card" id="boardCard">
+      <div id="boardContainer"></div>
+      <div class="status" id="statusText">Fill the empty cells and press Check.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Read Aloud button function
+function readInstructions() {
+  const instructions = "Fill the empty cells with numbers from 1 to 4 (or 6, 9 depending on round) so that each row, column, and block contains each number exactly once.";
+  const utter = new SpeechSynthesisUtterance(instructions);
+  speechSynthesis.speak(utter);
+}
+
+/* Your original Sudoku JS code starts here */
+(function(){
+  const rounds = [
+    { n:4, blockR:2, blockC:2, clues:8 },
+    { n:6, blockR:2, blockC:3, clues:18 },
+    { n:9, blockR:3, blockC:3, clues:30 }
+  ];
+
+  let currentRound = 0;
+  let solution = [];
+  let puzzle = [];
+
+  const boardContainer = document.getElementById('boardContainer');
+  const statusText = document.getElementById('statusText');
+  const roundNumberEl = document.getElementById('roundNumber');
+  const roundLabelEl = document.getElementById('roundLabel');
+
+  document.getElementById('checkBtn').addEventListener('click', checkSolution);
+  document.getElementById('newBtn').addEventListener('click', newPuzzle);
+  document.getElementById('nextBtn').addEventListener('click', nextRound);
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+  function generateSolution(n, blockR, blockC){
+    const grid = Array.from({length:n},()=>Array(n).fill(0));
+    function isSafe(r,c,val){
+      for(let i=0;i<n;i++){ if(grid[r][i]===val) return false; if(grid[i][c]===val) return false; }
+      const br = Math.floor(r/blockR)*blockR; const bc = Math.floor(c/blockC)*blockC;
+      for(let i=0;i<blockR;i++){ for(let j=0;j<blockC;j++){ if(grid[br+i][bc+j]===val) return false; } }
+      return true;
+    }
+    const positions = []; for(let r=0;r<n;r++) for(let c=0;c<n;c++) positions.push([r,c]);
+    function backtrack(idx=0){
+      if(idx>=positions.length) return true;
+      const [r,c] = positions[idx];
+      let nums = Array.from({length:n}, (_,i)=>i+1); shuffle(nums);
+      for(const val of nums){ if(isSafe(r,c,val)){ grid[r][c]=val; if(backtrack(idx+1)) return true; grid[r][c]=0; } }
+      return false;
+    }
+    backtrack();
+    return grid;
+  }
+
+  function makePuzzleFromSolution(solGrid, clues){
+    const n = solGrid.length;
+    const total = n*n;
+    const toKeep = Math.max(1, Math.min(total, clues));
+    const grid = solGrid.map(row=>row.slice());
+    const positions = []; for(let r=0;r<n;r++) for(let c=0;c<n;c++) positions.push([r,c]); shuffle(positions);
+    const removeCount = total - toKeep;
+    let removed=0;
+    for(const [r,c] of positions){ if(removed>=removeCount) break; grid[r][c]=0; removed++; }
+    return grid;
+  }
+
+  function renderBoard(puzzleGrid, solGrid, blockR, blockC){
+    const n = puzzleGrid.length;
+    const tbl = document.createElement('table'); tbl.className='sudoku'; tbl.style.width = (n*52)+'px'; tbl.style.height = (n*52)+'px';
+    for(let r=0;r<n;r++){
+      const tr = document.createElement('tr');
+      for(let c=0;c<n;c++){
+        const td = document.createElement('td');
+        if((c+1)%blockC===0 && c!==n-1) td.classList.add('thick-right');
+        if((r+1)%blockR===0 && r!==n-1) td.classList.add('thick-bottom');
+        const wrapper = document.createElement('div'); wrapper.style.padding = '6px';
+        const input = document.createElement('input'); input.className = 'cell'; input.setAttribute('inputmode','numeric'); input.setAttribute('maxlength','2'); input.dataset.r = r; input.dataset.c = c;
+        if(puzzleGrid[r][c] !== 0){ input.value = puzzleGrid[r][c]; input.disabled = true; input.style.fontWeight='700'; input.style.background='transparent'; td.classList.add('fixed'); }
+        else{
+          input.value = ''; input.placeholder='';
+          input.addEventListener('input', function(){ this.value=this.value.replace(/[^0-9]/g,''); const maxDigit = n; if(this.value!==''){ const num = parseInt(this.value,10); if(isNaN(num) || num<1 || num>maxDigit) this.value=''; } this.classList.remove('correct','wrong'); });
+        }
+        input.dataset.solution = solGrid[r][c];
+        wrapper.appendChild(input); td.appendChild(wrapper); tr.appendChild(td);
+      }
+      tbl.appendChild(tr);
+    }
+    boardContainer.innerHTML=''; boardContainer.appendChild(tbl);
+  }
+
+  function loadRound(index){
+    currentRound = index; const info = rounds[currentRound]; roundNumberEl.textContent = currentRound+1; roundLabelEl.textContent = info.n + ' × ' + info.n;
+    solution = generateSolution(info.n, info.blockR, info.blockC); puzzle = makePuzzleFromSolution(solution, info.clues); renderBoard(puzzle, solution, info.blockR, info.blockC);
+    statusText.textContent = 'Fill the empty cells and press Check.';
+  }
+
+  function checkSolution(){
+    const inputs = boardContainer.querySelectorAll('input.cell');
+    let allFilled=true; let anyWrong=false;
+    inputs.forEach(inp=>{ if(inp.disabled) return; const val=inp.value.trim(); if(val===''){ allFilled=false; inp.classList.remove('correct'); inp.classList.remove('wrong'); return; } const sol=String(inp.dataset.solution); if(val===sol){ inp.classList.remove('wrong'); inp.classList.add('correct'); } else{ inp.classList.remove('correct'); inp.classList.add('wrong'); anyWrong=true; } });
+    if(!allFilled) statusText.textContent='Some cells are still empty. Fill all cells or press Check to see which are wrong.';
+    else if(anyWrong) statusText.textContent='Some entries are incorrect. Wrong cells are highlighted in red.';
+    else statusText.textContent='🎉 Perfect! You solved this puzzle.';
+  }
+
+  function newPuzzle(){ const info = rounds[currentRound]; solution = generateSolution(info.n, info.blockR, info.blockC); puzzle = makePuzzleFromSolution(solution, info.clues); renderBoard(puzzle, solution, info.blockR, info.blockC); statusText.textContent = 'New puzzle generated. Good luck!'; }
+
+  function nextRound(){ if(currentRound<rounds.length-1){ loadRound(currentRound+1); } else{ loadRound(0); } }
+
+  loadRound(0);
+})();
+</script>
+<script src="progress.js"></script>
+<script>
+    updateProgress("logicalReasoning");
+</script>
+<iframe src="music-player.html" style="display:none;" id="musicFrame"></iframe>
+</body>
+</html>

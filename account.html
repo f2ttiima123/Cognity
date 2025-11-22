@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account / Login</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #d1ebf1;
+    color: #1a1a80;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .container {
+    background-color: #bfe5ef;
+    padding: 30px;
+    border-radius: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    width: 320px;
+    text-align: center;
+  }
+  input {
+    width: 90%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+  button {
+    background-color: #7aaae9;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    margin-top: 12px;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover { background-color: #5f8edb; }
+  p { margin: 5px 0; }
+  #message { color: green; margin-top: 10px; display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Account</h2>
+
+  <!-- Registration -->
+  <input type="text" id="regUsername" placeholder="Choose a username">
+  <input type="password" id="regPassword" placeholder="Choose a password">
+  <button onclick="register()">Register</button>
+
+  <p>Already have an account?</p>
+
+  <!-- Login -->
+  <input type="text" id="loginUsername" placeholder="Username">
+  <input type="password" id="loginPassword" placeholder="Password">
+  <button onclick="login()">Login</button>
+
+  <p id="message"></p>
+</div>
+
+<script>
+  function register() {
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+
+    if(!username || !password){
+      showMessage("Please fill both fields.", "red");
+      return;
+    }
+
+    // Check if username already exists
+    const users = JSON.parse(localStorage.getItem("users") || "{}");
+    if(users[username]){
+      showMessage("Username already exists!", "red");
+      return;
+    }
+
+    // Save user
+    users[username] = { password: password };
+    localStorage.setItem("users", JSON.stringify(users));
+    showMessage("Registration successful! You can now log in.", "green");
+
+    document.getElementById('regUsername').value = '';
+    document.getElementById('regPassword').value = '';
+  }
+
+  function login() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    const users = JSON.parse(localStorage.getItem("users") || "{}");
+    if(users[username] && users[username].password === password){
+      localStorage.setItem("loggedInUser", username);
+      showMessage("Login successful! Redirecting...", "green");
+      setTimeout(() => { window.location.href = "personalprojectwebsite.html"; }, 1000);
+    } else {
+      showMessage("Invalid username or password.", "red");
+    }
+  }
+
+  function showMessage(msg, color){
+    const message = document.getElementById("message");
+    message.innerText = msg;
+    message.style.color = color;
+    message.style.display = "block";
+  }
+</script>
+</body>
+</html>

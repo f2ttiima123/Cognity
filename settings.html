@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Settings</title>
+<script defer>
+window.addEventListener('DOMContentLoaded', () => {
+  const profileImg = document.getElementById("profileImage");
+  const usernameInput = document.getElementById("username");
+  const displaynameInput = document.getElementById("displayname");
+  const bgMusicSelect = document.getElementById("bgMusicSelect");
+  const muteBtn = document.getElementById("muteBtn");
+
+  // Load saved settings
+  const savedUsername = localStorage.getItem("username");
+  const savedDisplay = localStorage.getItem("displayname");
+  const savedPic = localStorage.getItem("profilePic");
+  const savedMusic = localStorage.getItem("bgMusic");
+  const savedMuted = localStorage.getItem("bgMuted") === "true";
+
+  if(savedUsername) usernameInput.value = savedUsername;
+  if(savedDisplay) displaynameInput.value = savedDisplay;
+  if(savedPic) profileImg.src = savedPic;
+  if(savedMusic) bgMusicSelect.value = savedMusic;
+
+  // Initialize audio
+  if(!window.bgAudio){
+    window.bgAudio = new Audio(bgMusicSelect.value);
+    window.bgAudio.loop = true;
+    if(!savedMuted) window.bgAudio.play();
+  }
+
+  // Set initial mute state
+  if(savedMuted) window.bgAudio.pause();
+
+  // Save changes function
+  window.saveChanges = () => {
+    localStorage.setItem("username", usernameInput.value);
+    localStorage.setItem("displayname", displaynameInput.value);
+    localStorage.setItem("bgMusic", bgMusicSelect.value);
+    localStorage.setItem("bgMuted", window.bgAudio.paused);
+    document.getElementById('saveMsg').style.display = 'block';
+    setTimeout(() => document.getElementById('saveMsg').style.display = 'none', 2000);
+  };
+
+  // Profile picture functions
+  window.toggleProfileOptions = () => {
+    const options = document.getElementById("profileOptions");
+    options.style.display = options.style.display === "block" ? "none" : "block";
+  };
+
+  window.previewProfilePicture = () => {
+    const fileInput = document.getElementById("profilepic");
+    const file = fileInput.files[0];
+    if(file){
+      const reader = new FileReader();
+      reader.onload = function(e){
+        profileImg.src = e.target.result;
+        localStorage.setItem("profilePic", e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  window.removeProfilePicture = () => {
+    profileImg.src = "images/default-avatar.png";
+    localStorage.removeItem("profilePic");
+  };
+
+  // Music functions
+  window.changeMusic = (track) => {
+    window.bgAudio.src = track;
+    window.bgAudio.play();
+    localStorage.setItem("bgMusic", track);
+    localStorage.setItem("bgMuted", false);
+  };
+
+  window.toggleMusic = () => {
+    if(window.bgAudio.paused){
+      window.bgAudio.play();
+      localStorage.setItem("bgMuted", false);
+    } else {
+      window.bgAudio.pause();
+      localStorage.setItem("bgMuted", true);
+    }
+  };
+
+  window.readAloud = () => {
+    const text = "You are on the settings page. Here, you can change your profile picture, username, display name and play background music if you like.";
+    const speech = new SpeechSynthesisUtterance(text);
+    speechSynthesis.speak(speech);
+  };
+});
+</script>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #d1ebf1;
+  color: #1a1a80;
+}
+.back-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background-color: #7aaae9;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.settings-container {
+  background-color: #bfe5ef;
+  max-width: 500px;
+  margin: 100px auto 50px;
+  padding: 30px;
+  border-radius: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  text-align: center;
+}
+.profile-pic {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  margin-bottom: 12px;
+  border: 3px solid #7aaae9;
+}
+input[type="text"], select {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+.button {
+  background-color: #7aaae9;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  margin-top: 12px;
+  border-radius: 12px;
+  font-size: 18px;
+  cursor: pointer;
+}
+#saveMsg {
+  margin-top: 10px;
+  display: none;
+  color: green;
+}
+.dropdown-options {
+  display: none;
+  margin-bottom: 12px;
+}
+.dropdown-options button {
+  display: block;
+  background-color: #7aaae9;
+  color: white;
+  padding: 8px;
+  margin: 5px auto;
+  border-radius: 10px;
+  border: none;
+  width: 80%;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<a href="personalprojectwebsite.html" class="back-button">⬅️ Back to Home</a>
+
+<div class="settings-container">
+<h2>Settings</h2>
+
+<img src="images/default-avatar.png" alt="Profile Picture" id="profileImage" class="profile-pic" onclick="toggleProfileOptions()" />
+
+<div class="dropdown-options" id="profileOptions">
+  <button onclick="removeProfilePicture()">Remove Profile Picture</button>
+  <button onclick="document.getElementById('profilepic').click()">Change Profile Picture</button>
+</div>
+
+<input type="file" id="profilepic" accept="image/*" style="display: none;" onchange="previewProfilePicture()" />
+
+<input type="text" id="username" placeholder="Username" />
+<input type="text" id="displayname" placeholder="Display Name" />
+
+<h3>Choose Calming Music</h3>
+<select id="bgMusicSelect" onchange="changeMusic(this.value)">
+  <option value="music/calm1.mp3">Calm Melody 1</option>
+  <option value="music/calm2.mp3">Calm Melody 2</option>
+  <option value="music/calm3.mp3">Calm Melody 3</option>
+</select>
+
+<br/>
+<button class="button" id="muteBtn" onclick="toggleMusic()">Mute / Unmute</button>
+<button class="button" onclick="readAloud()">Read Aloud</button>
+<button class="button" onclick="saveChanges()">Save Changes</button>
+
+<p id="saveMsg">Changes saved successfully!</p>
+</div>
+</body>
+</html>
